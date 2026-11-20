@@ -162,6 +162,13 @@ Added
   appends the argmax to the engine (``image.hooks.semantic_argmax_hook``), so only the class
   map is copied to the host. ``build(..., argmax=False)`` keeps the logits, argmaxed on the CPU.
   ``resize_method="pad"`` raises ``ValueError``: the class map cannot be mapped back from it
+* ``trtutils.research.shift``: the SHIFT paper (context-aware multi-model object detection,
+  DATE 2024). ``characterize`` measures (model, accelerator) pairs; ``Shift`` runs the pair
+  ``ShiftScheduler`` picks per frame and loads pairs in the background under a memory budget;
+  ``ConfidenceGraph`` predicts every model's accuracy from one model's confidence and works on
+  its own. ``ShiftConfig`` holds the paper's hyperparameters, with
+  ``ShiftConfig.shiftdetector()`` for the reference implementation's. CLI:
+  ``trtutils research shift characterize`` / ``run``
 
 Changed
 ^^^^^^^
