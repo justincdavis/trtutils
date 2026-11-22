@@ -142,6 +142,8 @@ _EXPECTED_MODELS = [
     "fastreid_sbs_r50_ibn_msmt17",
     "fastreid_sbs_s50_msmt17",
     "fastreid_sbs_r101_ibn_msmt17",
+    "dinov3_vitl16",
+    "dinov3_vith16plus",
     "hoi_detr_vitl",
     "hands23_x101",
     "ppocrv4_det",
