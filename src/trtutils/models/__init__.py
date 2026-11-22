@@ -112,6 +112,8 @@ Classes
     Alias for the DepthEstimator class with args preset for Depth Pro (metric depth).
 :class:`DepthPro2`
     Alias for the DepthEstimator class with args preset for Depth Pro 2 (metric depth).
+:class:`OSNet`
+    Alias for the FeatureExtractor class with args preset for OSNet person re-ID.
 :class:`PPOCRDetector`
     Alias for the TextDetector class with args preset for PaddleOCR (PP-OCR) detection.
 :class:`PPOCRRecognizer`
@@ -223,7 +225,9 @@ from .hand_interaction import HOIDETR, Hands23
 from .obb_detectors import YOLOv8OBB, YOLOv11OBB, YOLOv26OBB
 from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
+from .reid import OSNet
 from .segmenters import YOLOE, YOLOv8Seg, YOLOv9Seg, YOLOv11Seg, YOLOv12Seg, YOLOv26Seg
+from .reid import OSNet
 from .semantic_segmenters import DeepLabV3
 
 __all__ = [
@@ -261,6 +265,7 @@ __all__ = [
     "MaxViT",
     "MobileNetV2",
     "MobileNetV3",
+    "OSNet",
     "PPOCRDetector",
     "PPOCRRecognizer",
     "RTDETRv1",

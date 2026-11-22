@@ -14,6 +14,7 @@ from trtutils.download._models import (
     _depth_pro,
     _hands23,
     _hoi_detr,
+    _osnet,
     _timm,
     _torchvision,
     _ultralytics,
@@ -52,6 +53,7 @@ def test_patch_disables_grad(patch_name: str) -> None:
         pytest.param(_hoi_detr, 1, id="hoi_detr"),
         pytest.param(_hands23, 1, id="hands23"),
         pytest.param(_ultralytics, 1, id="yoloe"),
+        pytest.param(_osnet, 1, id="osnet"),
     ],
 )
 def test_generated_script_disables_grad(module, count: int) -> None:
