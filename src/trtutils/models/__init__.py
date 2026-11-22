@@ -240,6 +240,7 @@ from .obb_detectors import YOLOv8OBB, YOLOv11OBB, YOLOv26OBB
 from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
 from .reid import FastReID, OSNet
+from .promptable_segmenters import MobileSAM, MobileSAMDecoder, MobileSAMEncoder
 from .segmenters import YOLOE, YOLOv8Seg, YOLOv9Seg, YOLOv11Seg, YOLOv12Seg, YOLOv26Seg
 from .semantic_segmenters import DeepLabV3, SegFormer
 
@@ -283,6 +284,9 @@ __all__ = [
     "MobileNetV3",
     "MobileNetV4",
     "OSNet",
+    "MobileSAM",
+    "MobileSAMDecoder",
+    "MobileSAMEncoder",
     "PPOCRDetector",
     "PPOCRRecognizer",
     "RTDETRv1",

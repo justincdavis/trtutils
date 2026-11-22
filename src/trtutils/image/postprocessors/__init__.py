@@ -74,6 +74,12 @@ Functions
     Postprocess the output of a CTC text recognition model.
 :func:`sort_text_boxes`
     Sort text boxes in reading order.
+:func:`postprocess_image_embeddings`
+    Split the output of an image encoder into per-image embeddings.
+:func:`get_image_embeddings`
+    Get the image embeddings from postprocessed image encoder outputs.
+:func:`postprocess_prompt_masks`
+    Postprocess the output of a SAM-style mask decoder into masks.
 
 """
 
@@ -109,6 +115,11 @@ from ._cpu_pose import (
     postprocess_yunet_pose,
 )
 from ._cpu_restoration import get_restored_images, postprocess_restoration
+from ._cpu_promptable import (
+    get_image_embeddings,
+    postprocess_image_embeddings,
+    postprocess_prompt_masks,
+)
 from ._cpu_segmentation import get_segmentations, postprocess_yolo_seg
 from ._cpu_semantic import get_class_maps, postprocess_class_map, postprocess_semantic_logits
 
@@ -123,6 +134,7 @@ __all__ = [
     "get_detections",
     "get_embeddings",
     "get_feature_maps",
+    "get_image_embeddings",
     "get_interactions",
     "get_obb_detections",
     "get_poses",
@@ -139,6 +151,8 @@ __all__ = [
     "postprocess_features",
     "postprocess_hand_interactions",
     "postprocess_restoration",
+    "postprocess_image_embeddings",
+    "postprocess_prompt_masks",
     "postprocess_rfdetr",
     "postprocess_rtdetrv3",
     "postprocess_rtmo_pose",

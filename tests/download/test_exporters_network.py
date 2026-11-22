@@ -238,6 +238,19 @@ EXPORT_CASES = [
     pytest.param(
         "realesrgan_general_x4v3", {"imgsz": (64, 96)}, {"input": [1, 3, 64, 96]}, id="realesrgan"
     ),
+    pytest.param("mobile_sam_encoder", {}, {"images": [1, 3, 1024, 1024]}, id="mobile-sam-encoder"),
+    pytest.param(
+        "mobile_sam_decoder",
+        {},
+        {
+            "image_embeddings": [1, 256, 64, 64],
+            "point_coords": [None, None, 2],
+            "point_labels": [None, None],
+            "mask_input": [1, 1, 256, 256],
+            "has_mask_input": [1],
+        },
+        id="mobile-sam-decoder",
+    ),
 ]
 
 
