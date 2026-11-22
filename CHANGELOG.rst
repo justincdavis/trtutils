@@ -144,6 +144,10 @@ Added
   ``.pt`` file, so weights missing from Ultralytics' built-in asset list download too
 * ``models.YOLOv12Seg``: YOLOv12-seg instance segmentation (``yolov12n-seg`` to
   ``yolov12x-seg``) from the YOLOv12 authors' release, exported with the YOLOv12 exporter
+* ``FeatureExtractor.end2end_boxes(image, boxes)``: one embedding per (x1, y1, x2, y2) box of
+  a frame as an ``(N, D)`` array, e.g. detections for tracking or re-ID. Any number of boxes,
+  run in chunks of the engine batch (padded on static-batch engines). Crops come from
+  ``preprocessors.crop_boxes``, which clips the boxes to the image and returns views
 * ``trtutils.profile_engine``, and the CLI commands ``detect``, ``classify``, ``download``,
   ``profile``, ``build_yolo``, ``quantize``, ``generate_calibration`` and ``clear_cache``
 * ``trtutils.Device``, ``get_device``, ``set_device`` (top-level exports)
