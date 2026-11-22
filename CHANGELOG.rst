@@ -163,7 +163,8 @@ Added
   map is copied to the host. ``build(..., argmax=False)`` keeps the logits, argmaxed on the CPU.
   ``resize_method="pad"`` raises ``ValueError``: the class map cannot be mapped back from it
 * ``trtutils.research.shift``: the SHIFT paper (context-aware multi-model object detection,
-  DATE 2024). ``characterize`` measures (model, accelerator) pairs; ``Shift`` runs the pair
+  DATE 2024). ``characterize`` measures (model, accelerator) pairs one at a time, streaming
+  labeled images given as paths (decoded per pair, never all held); ``Shift`` runs the pair
   ``ShiftScheduler`` picks per frame and loads pairs in the background under a memory budget;
   ``ConfidenceGraph`` predicts every model's accuracy from one model's confidence and works on
   its own. ``ShiftConfig`` holds the paper's hyperparameters, with
