@@ -198,6 +198,19 @@ EXPORT_CASES = [
     pytest.param("ppocrv5_server_det", {}, {"x": [None, 3, None, None]}, id="ppocrv5-server-det"),
     pytest.param("ppocrv5_mobile_rec", {}, {"x": [None, 3, 48, None]}, id="ppocrv5-mobile-rec"),
     pytest.param("ppocrv5_server_rec", {}, {"x": [None, 3, 48, None]}, id="ppocrv5-server-rec"),
+    pytest.param("mobile_sam_encoder", {}, {"images": [1, 3, 1024, 1024]}, id="mobile-sam-encoder"),
+    pytest.param(
+        "mobile_sam_decoder",
+        {},
+        {
+            "image_embeddings": [1, 256, 64, 64],
+            "point_coords": [None, None, 2],
+            "point_labels": [None, None],
+            "mask_input": [1, 1, 256, 256],
+            "has_mask_input": [1],
+        },
+        id="mobile-sam-decoder",
+    ),
 ]
 
 
