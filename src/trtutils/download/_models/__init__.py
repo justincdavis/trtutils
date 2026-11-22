@@ -15,6 +15,7 @@ from ._depth_pro import export_depth_pro, export_depth_pro_2
 from ._dfine import export_dfine, export_rtdetrv4
 from ._hands23 import export_hands23
 from ._hoi_detr import export_hoi_detr
+from ._mobile_sam import export_mobile_sam
 from ._ppocr import export_ppocr
 from ._rfdetr import export_rfdetr
 from ._rtdetr import export_rtdetrv1, export_rtdetrv2, export_rtdetrv3
@@ -78,6 +79,7 @@ EXPORTERS: dict[str, Exporter] = {
     "dfine": Exporter(export_dfine),
     "hands23": Exporter(export_hands23),
     "hoi_detr": Exporter(export_hoi_detr),
+    "mobile_sam": Exporter(export_mobile_sam),
     "ppocr": Exporter(export_ppocr),
     "rfdetr": Exporter(export_rfdetr),
     "rtdetrv1": Exporter(export_rtdetrv1),
@@ -116,6 +118,7 @@ __all__ = [
     "export_dfine",
     "export_hands23",
     "export_hoi_detr",
+    "export_mobile_sam",
     "export_ppocr",
     "export_rfdetr",
     "export_rtdetrv1",
