@@ -17,6 +17,7 @@ from ._fastreid import export_fastreid
 from ._hands23 import export_hands23
 from ._hoi_detr import export_hoi_detr
 from ._osnet import export_osnet
+from ._mobile_sam import export_mobile_sam
 from ._ppocr import export_ppocr
 from ._realesrgan import export_realesrgan
 from ._rfdetr import export_rfdetr
@@ -84,6 +85,7 @@ EXPORTERS: dict[str, Exporter] = {
     "hands23": Exporter(export_hands23),
     "hoi_detr": Exporter(export_hoi_detr),
     "osnet": Exporter(export_osnet, batch=True, dynamic_default=True, hw=True),
+    "mobile_sam": Exporter(export_mobile_sam),
     "ppocr": Exporter(export_ppocr),
     "realesrgan": Exporter(export_realesrgan, hw=True),
     "rfdetr": Exporter(export_rfdetr),
@@ -126,6 +128,7 @@ __all__ = [
     "export_hands23",
     "export_hoi_detr",
     "export_osnet",
+    "export_mobile_sam",
     "export_ppocr",
     "export_realesrgan",
     "export_rfdetr",

@@ -495,6 +495,17 @@ Text Detection and Recognition (OCR)
 
    - GitHub: `PaddlePaddle/PaddleOCR <https://github.com/PaddlePaddle/PaddleOCR>`_
 
+Promptable Segmentation
+-----------------------
+
+1. **MobileSAM** - SAM-style segmentation from point and box prompts as two engines: a
+   TinyViT image encoder run once per image and a prompt + mask decoder run per prompt
+   (``models.MobileSAMEncoder``, ``models.MobileSAMDecoder``, ``models.MobileSAM``). The
+   decoder engine takes a dynamic number of prompts and points (up to 4 boxes and 8 points
+   per call by default; more boxes run in chunks).
+
+   - GitHub: `ChaoningZhang/MobileSAM <https://github.com/ChaoningZhang/MobileSAM>`_
+
 Model Download Support
 ----------------------
 
@@ -586,6 +597,11 @@ OCR Models
   Japanese; RapidOCR's ONNX conversions, checked against a pinned sha256). The server
   detector's neck is rescaled at download so it fits FP16, which needs ``onnx``
   (``trtutils[onnx]``)
+
+Promptable Segmentation Models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **MobileSAM**: ``mobile_sam_encoder``, ``mobile_sam_decoder`` (download both)
 
 Instance Segmentation Models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -715,6 +731,8 @@ for the weights: check the source before using them.
    * - Real-ESRGAN
      - BSD-3-Clause (the repository's license; the weights are its GitHub release assets and
        state no other)
+   * - MobileSAM
+     - Apache-2.0
 
 Example Usage
 ~~~~~~~~~~~~~
