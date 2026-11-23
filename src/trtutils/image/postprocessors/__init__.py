@@ -14,6 +14,10 @@ Functions
     Postprocess the output of a classification model.
 :func:`postprocess_depth`
     Postprocess the output of a depth estimation model.
+:func:`get_restored_images`
+    Get the restored images from the output of an image restoration model.
+:func:`postprocess_restoration`
+    Postprocess the output of an image restoration model.
 :func:`get_detections`
     Get the detections from unified postprocessed outputs.
 :func:`get_embeddings`
@@ -104,6 +108,7 @@ from ._cpu_pose import (
     postprocess_yolo_pose,
     postprocess_yunet_pose,
 )
+from ._cpu_restoration import get_restored_images, postprocess_restoration
 from ._cpu_segmentation import get_segmentations, postprocess_yolo_seg
 from ._cpu_semantic import get_class_maps, postprocess_class_map, postprocess_semantic_logits
 
@@ -121,6 +126,7 @@ __all__ = [
     "get_interactions",
     "get_obb_detections",
     "get_poses",
+    "get_restored_images",
     "get_segmentations",
     "get_text_boxes",
     "get_texts",
@@ -132,6 +138,7 @@ __all__ = [
     "postprocess_efficient_nms",
     "postprocess_features",
     "postprocess_hand_interactions",
+    "postprocess_restoration",
     "postprocess_rfdetr",
     "postprocess_rtdetrv3",
     "postprocess_rtmo_pose",

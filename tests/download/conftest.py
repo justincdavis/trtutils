@@ -62,6 +62,7 @@ ROUTING_CASES = [
     pytest.param("yunet", "yunet", id="yunet"),
     pytest.param("ppocrv5_mobile_det", "ppocr", id="ppocrv5_det"),
     pytest.param("ppocrv5_server_rec", "ppocr", id="ppocrv5_rec"),
+    pytest.param("realesrgan_x4plus", "realesrgan", id="realesrgan"),
     pytest.param("yolov8n-seg", "ultralytics", id="ultralytics-yolov8-seg"),
     pytest.param("yolov8n-cls", "ultralytics", id="ultralytics-yolov8-cls"),
     pytest.param("yolov8n-pose", "ultralytics", id="ultralytics-yolov8-pose"),

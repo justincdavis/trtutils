@@ -35,6 +35,8 @@ Classes
     Wrapper around feature extraction models (image embeddings and feature maps).
 :class:`HandInteractionDetector`
     Wrapper around hand-object interaction models.
+:class:`ImageRestorer`
+    Wrapper around image restoration / super-resolution models.
 :class:`TextDetector`
     Wrapper around DB text detection models (e.g. PP-OCR).
 :class:`TextRecognizer`
@@ -87,6 +89,7 @@ from ._draw import draw_bboxes, draw_text
 from ._feature_extractor import FeatureExtractor
 from ._hand_interaction import HandInteractionDetector
 from ._image_model import ImageModel
+from ._image_restorer import ImageRestorer
 from ._obb_detector import OBBDetector
 from ._ocr import OCR, TextDetector, TextRecognizer
 from ._pose_estimator import PoseEstimator
@@ -104,6 +107,7 @@ __all__ = [
     "FeatureExtractor",
     "HandInteractionDetector",
     "ImageModel",
+    "ImageRestorer",
     "OBBDetector",
     "PoseEstimator",
     "Segmenter",

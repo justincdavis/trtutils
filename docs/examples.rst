@@ -1,7 +1,6 @@
 .. _examples:
 
 Examples
-========
 
 .. toctree::
     :maxdepth: 1
@@ -26,6 +25,7 @@ Examples
     examples/depth_estimator.rst
     examples/feature_extractor.rst
     examples/reid.rst
+    examples/image_restorer.rst
     examples/hand_interaction.rst
     examples/ocr.rst
     examples/dla.rst
