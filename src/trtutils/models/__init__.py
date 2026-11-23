@@ -225,9 +225,12 @@ from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
 from .promptable_segmenters import (
     SAM,
+    SAM2,
     MobileSAM,
     MobileSAMDecoder,
     MobileSAMEncoder,
+    SAM2Decoder,
+    SAM2Encoder,
     SAMDecoder,
     SAMEncoder,
 )
@@ -243,6 +246,7 @@ __all__ = [
     "RFDETR",
     "RTMO",
     "SAM",
+    "SAM2",
     "VGG",
     "YOLO",
     "YOLOE",
@@ -282,6 +286,8 @@ __all__ = [
     "RegNet",
     "ResNeXt",
     "ResNet",
+    "SAM2Decoder",
+    "SAM2Encoder",
     "SAMDecoder",
     "SAMEncoder",
     "ShuffleNetV2",
