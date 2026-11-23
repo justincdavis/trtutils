@@ -260,6 +260,11 @@ Added
 * RF-DETR Large (``rfdetr_l``, 704, Apache-2.0) in ``models.RFDETR`` and ``trtutils download``.
   XL / 2XL are left out: their weights are under Roboflow's Platform Model License 1.0, which
   requires an active Roboflow platform plan
+* ``models.SegFormer``: Hugging Face SegFormer MiT-B0 to B5 semantic segmenters,
+  ``segformer_b{0..5}_ade`` (150 ADE20K classes, 512x512, 640x640 for ``b5``) and
+  ``segformer_b{0..5}_cityscapes`` (19 Cityscapes classes, 1024x1024), downloaded through
+  the new ``segformer`` exporter. Its ``build()`` upsamples the 1/4-size logits and runs
+  the argmax in the engine. The weights are under NVIDIA's non-commercial SegFormer license
 
 Changed
 ^^^^^^^

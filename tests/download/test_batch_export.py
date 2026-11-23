@@ -16,6 +16,7 @@ from trtutils.download._models import (
     EXPORTERS,
     _fastreid,
     _osnet,
+    _segformer,
     _timm,
     _torchvision,
     _ultralytics,
@@ -146,7 +147,7 @@ def run_cmd_calls(monkeypatch, tmp_path):
         cwd.mkdir(parents=True, exist_ok=True)
         (cwd / "out.onnx").touch()
 
-    for module in (_fastreid, _osnet, _timm, _torchvision, _ultralytics, _yolo):
+    for module in (_fastreid, _osnet, _segformer, _timm, _torchvision, _ultralytics, _yolo):
         monkeypatch.setattr(module, "run_cmd", _run_cmd)
         for name in ("git_clone", "run_uv_pip_install", "run_download"):
             monkeypatch.setattr(module, name, lambda *_, **__: None, raising=False)
@@ -212,6 +213,13 @@ def test_yolo_cli_exporters_pass_batch_and_dynamic(
             "_export_torchvision_segmenter.py",
             "logits",
             id="torchvision-segmentation",
+        ),
+        pytest.param(
+            _segformer.export_segformer,
+            "segformer_b0_ade",
+            "_export_segformer.py",
+            "logits",
+            id="segformer",
         ),
         pytest.param(
             _timm.export_timm_classifier,
@@ -300,3 +308,17 @@ def test_fastreid_export_script(tmp_path, model, imgsz, batch, dynamic, shape) -
     assert '"out.pth"' in content
     axes = '{"input": {0: "batch_size"}, "embedding": {0: "batch_size"}}' if dynamic else "None"
     assert f"dynamic_axes={axes}," in content
+    ("model", "imgsz", "expected"),
+    [
+        pytest.param("segformer_b0_ade", None, 512, id="ade-default"),
+        pytest.param("segformer_b5_ade", None, 640, id="ade-b5-default"),
+        pytest.param("segformer_b0_cityscapes", None, 1024, id="cityscapes-default"),
+        pytest.param("segformer_b0_ade", 700, 672, id="rounded-to-stride"),
+    ],
+)
+@pytest.mark.usefixtures("run_cmd_calls")
+def test_segformer_export_imgsz(tmp_path, model, imgsz, expected) -> None:
+    """The SegFormer exporter defaults to the checkpoint's size and rounds down to the stride."""
+    _export(_segformer.export_segformer, model, tmp_path, imgsz=imgsz)
+    script = (tmp_path / "_export_segformer.py").read_text()
+    assert f"imgsz = {expected}\n" in script
