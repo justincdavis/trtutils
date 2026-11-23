@@ -49,6 +49,7 @@ ROUTING_CASES = [
     pytest.param("depth_pro", "depth_pro", id="depth_pro"),
     pytest.param("depth_pro_2_small", "depth_pro_2", id="depth_pro_2"),
     pytest.param("osnet_x0_25_msmt17", "osnet", id="osnet"),
+    pytest.param("fastreid_bot_r50_market1501", "fastreid", id="fastreid"),
     pytest.param("hoi_detr_vitl", "hoi_detr", id="hoi_detr"),
     pytest.param("hands23_x101", "hands23", id="hands23"),
     pytest.param("ppocrv4_det", "ppocr", id="ppocr_det"),
