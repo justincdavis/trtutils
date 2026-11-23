@@ -124,6 +124,8 @@ Classes
     Alias for the Segmenter class with args preset for YOLOv26-Seg.
 :class:`DeepLabV3`
     Alias for the SemanticSegmenter class with args preset for torchvision DeepLabV3.
+:class:`YOLOE`
+    Alias for the Segmenter class with args preset for YOLOE (open-vocabulary).
 :class:`YOLOv8Pose`
     Alias for the PoseEstimator class with args preset for YOLOv8-Pose.
 :class:`YOLOv11Pose`
@@ -208,7 +210,7 @@ from .hand_interaction import HOIDETR, Hands23
 from .obb_detectors import YOLOv8OBB, YOLOv11OBB, YOLOv26OBB
 from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
-from .segmenters import YOLOv8Seg, YOLOv9Seg, YOLOv11Seg, YOLOv12Seg, YOLOv26Seg
+from .segmenters import YOLOE, YOLOv8Seg, YOLOv9Seg, YOLOv11Seg, YOLOv12Seg, YOLOv26Seg
 from .semantic_segmenters import DeepLabV3
 
 __all__ = [
@@ -221,6 +223,7 @@ __all__ = [
     "RTMO",
     "VGG",
     "YOLO",
+    "YOLOE",
     "YOLOX",
     "AlexNet",
     "ConvNeXt",
