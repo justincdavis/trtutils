@@ -51,6 +51,7 @@ ROUTING_CASES = [
     pytest.param("osnet_x0_25_msmt17", "osnet", id="osnet"),
     pytest.param("fastreid_bot_r50_market1501", "fastreid", id="fastreid"),
     pytest.param("dinov3_vith16plus", "timm_features", id="timm-features-dinov3-vith16plus"),
+    pytest.param("dinov3_convnext_tiny", "timm_features", id="timm-features-dinov3-convnext"),
     pytest.param("hoi_detr_vitl", "hoi_detr", id="hoi_detr"),
     pytest.param("hands23_x101", "hands23", id="hands23"),
     pytest.param("ppocrv4_det", "ppocr", id="ppocr_det"),

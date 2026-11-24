@@ -177,6 +177,15 @@ one ``(N, D)`` row per box (e.g. detections for tracking or re-ID), whatever the
    - ``dinov3_vith16plus`` is over 2GB: its weights are written to ``dinov3_vith16plus.onnx.data``
      beside the ONNX (keep the two together) and it is not simplified
 
+2. **DINOv3 ConvNeXt** (``DINOv3ConvNeXt``) - the ConvNeXt distillations of DINOv3 (tiny,
+   small, base, large), exported through timm with a pooled embedding and the last-stage
+   feature map (stride 32)
+
+   - GitHub: `facebookresearch/dinov3 <https://github.com/facebookresearch/dinov3>`_
+   - Convolutional throughout (no attention), so a better candidate than the ViTs for INT8
+     and DLA builds on Jetson; FP16 builds need no layers pinned to FP32
+   - Images are resized with ``linear`` and antialiased (``antialias=True``), as for DINOv3
+
 Person Re-Identification
 ------------------------
 
@@ -483,6 +492,9 @@ Feature Extraction Models
 - **DINOv3**: ``dinov3_vits16``, ``dinov3_vits16plus``, ``dinov3_vitb16``, ``dinov3_vitl16``,
   ``dinov3_vith16plus`` (via timm; default size
   256, any multiple of 16; batch-dynamic by default)
+- **DINOv3 ConvNeXt**: ``dinov3_convnext_tiny``, ``dinov3_convnext_small``,
+  ``dinov3_convnext_base``, ``dinov3_convnext_large`` (via timm; default size 224, any
+  multiple of 32; batch-dynamic by default)
 
 Person Re-Identification Models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -620,6 +632,8 @@ for the weights: check the source before using them.
    * - FastReID (v0.1.1 model zoo)
      - Apache-2.0 (FastReID's license; the release states nothing separate for the weights).
        They were trained on the Market-1501 and MSMT17 research datasets, whose own terms apply
+   * - DINOv3 ConvNeXt (timm mirrors of the LVD-1689M ConvNeXt-T, S, B, L)
+     - DINOv3 License: as above
    * - HOI-DETR
      - MIT
    * - Hands23
