@@ -166,8 +166,8 @@ describes each family.
 - **Pose estimation**: YOLOv8, v11, and v26 (`-pose`); RTMO (s, m, l)
 - **Face detection** (boxes + 5 landmarks, through `PoseEstimator`): YuNet
 - **Oriented bounding boxes**: YOLOv8, v11, and v26 (`-obb`)
-- **Depth estimation**: Depth-Anything V1, V2 (relative and metric), and V3
 - **Feature extraction** (image embeddings and dense feature maps): DINOv3 ViT-S, S+, and B
+- **Depth estimation**: Depth-Anything V1, V2 (relative and metric), and V3; Depth Pro 2 (metric, non-commercial weights)
 - **Hand-object interaction**: HOI-DETR and Hands23
 - **OCR**: PP-OCR text detection and recognition
 

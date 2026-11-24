@@ -108,6 +108,8 @@ Classes
     Alias for the DepthEstimator class with args preset for Depth-Anything-V3.
 :class:`DINOv3`
     Alias for the FeatureExtractor class with args preset for DINOv3.
+:class:`DepthPro2`
+    Alias for the DepthEstimator class with args preset for Depth Pro 2 (metric depth).
 :class:`PPOCRDetector`
     Alias for the TextDetector class with args preset for PaddleOCR (PP-OCR) detection.
 :class:`PPOCRRecognizer`
@@ -186,6 +188,7 @@ from .depth_estimators import (
     DepthAnythingV2,
     DepthAnythingV2Metric,
     DepthAnythingV3,
+    DepthPro2,
 )
 from .detectors import (
     DEIM,
@@ -241,6 +244,7 @@ __all__ = [
     "DepthAnythingV2",
     "DepthAnythingV2Metric",
     "DepthAnythingV3",
+    "DepthPro2",
     "EfficientNet",
     "EfficientNetV2",
     "GoogLeNet",
