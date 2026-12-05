@@ -14,6 +14,8 @@ if TYPE_CHECKING:
     from trtutils.inspect._types import LayerInfo
 
 _FOREIGN_NODE = "{ForeignNode["
+# myelin (TensorRT 10) appends _myl<graph>_<layer> to the layer names it keeps
+_MYELIN_SUFFIX = re.compile(r"_myl\d+_\d+$")
 
 
 class LayerGroup(NamedTuple):
@@ -85,7 +87,8 @@ def match_engine_layers(
     ----------
     engine_layers : Sequence[str]
         The layer names of a built engine, e.g. from :func:`profile_engine`. TensorRT
-        8.6 writes fusions as ``A + B``, ``A || B`` or ``PWN(PWN(A), B)``.
+        8.6 writes fusions as ``A + B``, ``A || B`` or ``PWN(PWN(A), B)``; Myelin
+        suffixes names with ``_myl<graph>_<layer>``.
     layers : Sequence[LayerInfo]
         The network layers the engine was built from.
 
@@ -106,7 +109,8 @@ def match_engine_layers(
         for layer in layers
     ]
     matches: list[list[int]] = []
-    for name in engine_layers:
+    for engine_name in engine_layers:
+        name = _MYELIN_SUFFIX.sub("", engine_name)
         matched = [index for index, pattern in patterns if pattern.search(name)]
         # a subgraph is named after its first and last layers and runs everything between
         if name.startswith(_FOREIGN_NODE) and matched:

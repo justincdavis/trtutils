@@ -74,6 +74,13 @@ def test_fused_spans_parse_tensorrt_names() -> None:
     assert match_engine_layers(engine, layers)[4] == [2, 3, 4]
 
 
+def test_match_engine_layers_strip_myelin_suffix() -> None:
+    """Myelin's _myl<graph>_<layer> suffix still matches; its own nodes match nothing."""
+    layers = _resnet_block()
+    engine = ["__mye241_myl0_0", "/c0/Conv_myl0_2", "/r0/Relu_myl12_30", "__myl_Cast_myl0_4"]
+    assert match_engine_layers(engine, layers) == [[], [0], [1], []]
+
+
 @pytest.mark.parametrize(
     ("max_groups", "weights", "expected"),
     [

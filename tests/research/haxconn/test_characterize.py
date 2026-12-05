@@ -62,6 +62,9 @@ def test_slice_hook_round_trip(conv_model, tmp_path) -> None:
         build_engine(conv_model, tmp_path / "bad.engine", hooks=[slice_hook(2, 5)])
 
 
+@pytest.mark.skipif(
+    FLAGS.IS_BLACKWELL, reason="myelin fuses the ReLU without naming it, so no span is seen"
+)
 def test_characterize_conv_network(conv_traits) -> None:
     """Characterization splits after the fused conv+ReLU and times every group."""
     assert [(g.first, g.last) for g in conv_traits.groups] == [(0, 1), (2, 2)]
