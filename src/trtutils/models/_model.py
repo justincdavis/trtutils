@@ -214,8 +214,8 @@ class Model:
         ------
         ValueError
             If imgsz is invalid for the model, not divisible by its patch size or
-            output stride, or non-square for an exporter that only takes square sizes, or classes are given
-            to a model with a fixed vocabulary.
+            output stride, or non-square for an exporter that only takes square sizes, or
+            classes are given to a model with a fixed vocabulary.
 
         Notes
         -----
