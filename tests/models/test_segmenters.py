@@ -120,9 +120,7 @@ def _names(onnx_path) -> list[str]:
 
 @pytest.mark.parametrize(("model_cls", "onnx_path"), YOLOE_SEGMENTERS)
 @pytest.mark.parametrize(("image_key", "label"), [("horse", "horse"), ("people", "person")])
-def test_yoloe_end2end(
-    build_model_engine, images, model_cls, onnx_path, image_key, label
-) -> None:
+def test_yoloe_end2end(build_model_engine, images, model_cls, onnx_path, image_key, label) -> None:
     """end2end() finds the labelled object, named through the exported class names file."""
     engine = build_model_engine(model_cls, onnx_path)
     model = model_cls(engine, warmup=False)
