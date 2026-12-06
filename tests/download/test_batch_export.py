@@ -308,6 +308,9 @@ def test_fastreid_export_script(tmp_path, model, imgsz, batch, dynamic, shape) -
     assert '"out.pth"' in content
     axes = '{"input": {0: "batch_size"}, "embedding": {0: "batch_size"}}' if dynamic else "None"
     assert f"dynamic_axes={axes}," in content
+
+
+@pytest.mark.parametrize(
     ("model", "imgsz", "expected"),
     [
         pytest.param("segformer_b0_ade", None, 512, id="ade-default"),
