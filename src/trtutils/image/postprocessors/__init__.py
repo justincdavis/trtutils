@@ -114,12 +114,12 @@ from ._cpu_pose import (
     postprocess_yolo_pose,
     postprocess_yunet_pose,
 )
-from ._cpu_restoration import get_restored_images, postprocess_restoration
 from ._cpu_promptable import (
     get_image_embeddings,
     postprocess_image_embeddings,
     postprocess_prompt_masks,
 )
+from ._cpu_restoration import get_restored_images, postprocess_restoration
 from ._cpu_segmentation import get_segmentations, postprocess_yolo_seg
 from ._cpu_semantic import get_class_maps, postprocess_class_map, postprocess_semantic_logits
 
@@ -150,9 +150,9 @@ __all__ = [
     "postprocess_efficient_nms",
     "postprocess_features",
     "postprocess_hand_interactions",
-    "postprocess_restoration",
     "postprocess_image_embeddings",
     "postprocess_prompt_masks",
+    "postprocess_restoration",
     "postprocess_rfdetr",
     "postprocess_rtdetrv3",
     "postprocess_rtmo_pose",
