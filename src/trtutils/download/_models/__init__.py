@@ -16,13 +16,13 @@ from ._dfine import export_dfine, export_rtdetrv4
 from ._fastreid import export_fastreid
 from ._hands23 import export_hands23
 from ._hoi_detr import export_hoi_detr
-from ._mobile_sam import export_mobile_sam
 from ._osnet import export_osnet
 from ._ppocr import export_ppocr
 from ._realesrgan import export_realesrgan
 from ._rfdetr import export_rfdetr
 from ._rtdetr import export_rtdetrv1, export_rtdetrv2, export_rtdetrv3
 from ._rtmo import export_rtmo
+from ._sam import export_mobile_sam, export_sam
 from ._segformer import export_segformer
 from ._timm import export_timm_classifier, export_timm_features
 from ._torchvision import export_torchvision_classifier, export_torchvision_segmenter
@@ -95,6 +95,7 @@ EXPORTERS: dict[str, Exporter] = {
     "rtdetrv4": Exporter(export_rtdetrv4),
     "rtmo": Exporter(export_rtmo),
     "segformer": Exporter(export_segformer, batch=True, dynamic_default=True),
+    "sam": Exporter(export_sam),
     "timm": Exporter(export_timm_classifier, batch=True),
     "timm_features": Exporter(export_timm_features, batch=True, dynamic_default=True),
     "torchvision": Exporter(export_torchvision_classifier, batch=True, dynamic_default=True),
@@ -137,6 +138,7 @@ __all__ = [
     "export_rtdetrv3",
     "export_rtdetrv4",
     "export_rtmo",
+    "export_sam",
     "export_segformer",
     "export_timm_classifier",
     "export_timm_features",

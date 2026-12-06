@@ -172,7 +172,7 @@ describes each family.
 - **Hand-object interaction**: HOI-DETR and Hands23
 - **OCR**: PP-OCRv4 and PP-OCRv5 (mobile and server) text detection and recognition
 - **Image restoration / super-resolution**: Real-ESRGAN (x4plus, x2plus, general-x4v3)
-- **Promptable segmentation**: MobileSAM
+- **Promptable segmentation**: MobileSAM; SAM ViT-B and ViT-L
 
 ## Documentation
 

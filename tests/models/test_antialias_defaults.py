@@ -65,6 +65,7 @@ ANTIALIASED = {
     "OSNet",
     # SAM resizes PIL images, antialiased
     "MobileSAMEncoder",
+    "SAMEncoder",
     # timm classifiers
     "DeiT",
     "DeiT3",
@@ -80,7 +81,15 @@ ANTIALIASED = {
 }
 # OCR preprocesses with its own bit-exact OpenCV pipeline and has no antialias option
 # the SAM mask decoder takes no image; MobileSAM is not an ImageModel, its test is below
-NO_OPTION = {"PPOCR", "PPOCRDetector", "PPOCRRecognizer", "MobileSAM", "MobileSAMDecoder"}
+NO_OPTION = {
+    "PPOCR",
+    "PPOCRDetector",
+    "PPOCRRecognizer",
+    "MobileSAM",
+    "MobileSAMDecoder",
+    "SAM",
+    "SAMDecoder",
+}
 
 
 def _default(cls: type) -> object:
@@ -123,6 +132,11 @@ def test_task_antialias_default(cls) -> None:
 def test_mobile_sam_antialias_default() -> None:
     """MobileSAM forwards antialias to its encoder, on as the encoder's default."""
     assert _default(models.MobileSAM) is _default(models.MobileSAMEncoder) is True
+
+
+def test_sam_antialias_default() -> None:
+    """SAM forwards antialias to its encoder, on as the encoder's default."""
+    assert _default(models.SAM) is _default(models.SAMEncoder) is True
 
 
 def test_antialiased_names_exist() -> None:
