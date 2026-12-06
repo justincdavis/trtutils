@@ -58,6 +58,9 @@ ANTIALIASED = {
     "DINOv2",
     "DINOv3",
     "DINOv3ConvNeXt",
+    # person re-ID models whose torchreid / FastReID test transform resizes PIL images
+    "FastReID",
+    "OSNet",
     # timm classifiers
     "DeiT",
     "DeiT3",
