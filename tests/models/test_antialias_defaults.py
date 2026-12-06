@@ -54,6 +54,7 @@ ANTIALIASED = {
     "WideResNet",
     # feature extractors whose timm transform resizes PIL images bicubic
     "DINOv3",
+    "DINOv3ConvNeXt",
     # timm classifiers
     "DeiT",
     "DeiT3",
