@@ -66,6 +66,8 @@ ANTIALIASED = {
     # SAM resizes PIL images, antialiased
     "MobileSAMEncoder",
     "SAMEncoder",
+    # SAM2Transforms resizes tensors with torchvision Resize, antialiased
+    "SAM2Encoder",
     # timm classifiers
     "DeiT",
     "DeiT3",
@@ -89,6 +91,8 @@ NO_OPTION = {
     "MobileSAMDecoder",
     "SAM",
     "SAMDecoder",
+    "SAM2",
+    "SAM2Decoder",
 }
 
 
@@ -137,6 +141,11 @@ def test_mobile_sam_antialias_default() -> None:
 def test_sam_antialias_default() -> None:
     """SAM forwards antialias to its encoder, on as the encoder's default."""
     assert _default(models.SAM) is _default(models.SAMEncoder) is True
+
+
+def test_sam2_antialias_default() -> None:
+    """SAM2 forwards antialias to its encoder, on as the encoder's default."""
+    assert _default(models.SAM2) is _default(models.SAM2Encoder) is True
 
 
 def test_antialiased_names_exist() -> None:
