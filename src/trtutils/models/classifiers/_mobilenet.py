@@ -136,8 +136,8 @@ class MobileNetV4(Classifier, Model):
     Each model downloads at its timm train size (``conv_small`` 224, ``*_medium`` 256,
     ``*_large`` 384); any size divisible by the output stride (32) can be downloaded.
     The defaults match timm's evaluation at the train size (crop_pct 0.95), except
-    ``mobilenetv4_conv_small``, whose reference crop_pct is 0.875. timm resizes with
-    bicubic interpolation, trtutils with bilinear.
+    ``mobilenetv4_conv_small``, whose reference crop_pct is 0.875. timm resizes PIL images
+    (antialiased) with bicubic interpolation, trtutils with antialiased bilinear.
     """
 
     _model_type = "mobilenetv4"
@@ -164,6 +164,7 @@ class MobileNetV4(Classifier, Model):
         cuda_graph: bool | None = None,
         postprocessor: str | None = None,
         cpu_resize: bool | None = None,
+        antialias: bool = True,
         crop_pct: float = 0.95,
         no_warn: bool | None = None,
         verbose: bool | None = None,
@@ -186,6 +187,7 @@ class MobileNetV4(Classifier, Model):
             cuda_graph=cuda_graph,
             postprocessor=postprocessor,
             cpu_resize=cpu_resize,
+            antialias=antialias,
             crop_pct=crop_pct,
             no_warn=no_warn,
             verbose=verbose,
