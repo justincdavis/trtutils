@@ -48,8 +48,8 @@ from ._cpu_ocr import (
     preprocess_text_recognition,
     resize_text_detection,
 )
-from ._crops import crop_boxes
 from ._cpu_promptable import encode_prompts
+from ._crops import crop_boxes
 from ._cuda import CUDAPreprocessor, GPUImagePreprocessor
 from ._dla import DLAPreprocessor
 from ._trt import TRTPreprocessor

@@ -16,8 +16,8 @@ from ._dfine import export_dfine, export_rtdetrv4
 from ._fastreid import export_fastreid
 from ._hands23 import export_hands23
 from ._hoi_detr import export_hoi_detr
-from ._osnet import export_osnet
 from ._mobile_sam import export_mobile_sam
+from ._osnet import export_osnet
 from ._ppocr import export_ppocr
 from ._rfdetr import export_rfdetr
 from ._rtdetr import export_rtdetrv1, export_rtdetrv2, export_rtdetrv3
@@ -123,8 +123,8 @@ __all__ = [
     "export_fastreid",
     "export_hands23",
     "export_hoi_detr",
-    "export_osnet",
     "export_mobile_sam",
+    "export_osnet",
     "export_ppocr",
     "export_rfdetr",
     "export_rtdetrv1",
