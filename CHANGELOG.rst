@@ -257,6 +257,9 @@ Added
   ``trtutils research haxconn characterize`` / ``calibrate`` / ``solve`` / ``run`` /
   ``prebuild`` / ``dynamic``
 * ``LayerInfo.inputs``: the input tensor names of each layer from ``inspect_onnx_layers``
+* RF-DETR Large (``rfdetr_l``, 704, Apache-2.0) in ``models.RFDETR`` and ``trtutils download``.
+  XL / 2XL are left out: their weights are under Roboflow's Platform Model License 1.0, which
+  requires an active Roboflow platform plan
 
 Changed
 ^^^^^^^
