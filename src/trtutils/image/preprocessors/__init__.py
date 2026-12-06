@@ -33,6 +33,8 @@ Functions
     Crop and rectify a detected text region.
 :func:`crop_boxes`
     Crop (x1, y1, x2, y2) boxes out of an image as views.
+:func:`encode_prompts`
+    Encode image-pixel point and box prompts for a SAM-style mask decoder.
 
 """
 
@@ -46,6 +48,7 @@ from ._cpu_ocr import (
     preprocess_text_recognition,
     resize_text_detection,
 )
+from ._cpu_promptable import encode_prompts
 from ._crops import crop_boxes
 from ._cuda import CUDAPreprocessor, GPUImagePreprocessor
 from ._dla import DLAPreprocessor
@@ -60,6 +63,7 @@ __all__ = [
     "TRTPreprocessor",
     "crop_boxes",
     "crop_text_region",
+    "encode_prompts",
     "preprocess",
     "preprocess_text_detection",
     "preprocess_text_recognition",
