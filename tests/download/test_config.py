@@ -37,6 +37,7 @@ _EXPECTED_FAMILIES = [
     "segformer",
     "deit",
     "deit3",
+    "mobilenetv4",
     "depth_anything_v1",
     "depth_anything_v2",
     "depth_anything_v2_metric",
@@ -114,6 +115,8 @@ _EXPECTED_MODELS = [
     "deit3_huge",
     "deit3_large_in22k_hr",
     "deit3_huge_in22k",
+    "mobilenetv4_conv_small",
+    "mobilenetv4_hybrid_large",
     "depth_anything_v1_small",
     "depth_anything_v2_small",
     "depth_anything_v2_metric_indoor_small",
@@ -323,6 +326,17 @@ def test_dinov2_configs(model_configs) -> None:
         size = {"s": "small", "b": "base", "l": "large"}[model.split("_")[1][3]]
         assert config["name"] == f"vit_{size}_patch14{registers}_dinov2.lvd142m", model
         assert (config["imgsz"], config["patch"], config["arch"]) == ("224", "14", "vit")
+
+
+def test_mobilenetv4_configs(model_configs) -> None:
+    """MobileNetV4 configs name an ImageNet-1k timm checkpoint, its train size and stride 32."""
+    for model, config in model_configs["mobilenetv4"].items():
+        assert config["url"] == "timm"
+        timm_name, tag = config["name"].split(".")
+        assert timm_name == model
+        assert tag.endswith(f"_r{config['imgsz']}_in1k")
+        assert config["stride"] == "32"
+        assert "patch" not in config
 
 
 def test_dfine_obj2coco_configs_in_objects365_dir(model_configs) -> None:

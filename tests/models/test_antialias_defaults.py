@@ -65,6 +65,7 @@ ANTIALIASED = {
     # timm classifiers
     "DeiT",
     "DeiT3",
+    "MobileNetV4",
     # DETR detectors whose upstream resizes PIL images with torchvision
     "DEIM",
     "DEIMv2",

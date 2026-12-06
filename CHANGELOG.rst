@@ -132,6 +132,11 @@ Added
 * ``models.RTDETRv4`` and downloads of the RT-DETRv4 COCO detectors (``rtdetrv4_s``,
   ``rtdetrv4_m``, ``rtdetrv4_l``, ``rtdetrv4_x``, 640), listed under the repository's
   Apache-2.0 license (upstream states nothing separate for the checkpoints)
+* ``models.MobileNetV4`` with the timm ImageNet-1k MobileNetV4 checkpoints
+  (``mobilenetv4_conv_small`` / ``_medium`` / ``_large``, ``mobilenetv4_hybrid_medium`` /
+  ``_large``). The timm exporter also takes convolutional models: a config ``stride`` entry
+  sets the size divisor where ViTs give a ``patch``, and re-parameterisable models are
+  exported in their fused deploy form
 * ``models.DepthAnythingV1`` / ``V3`` aliases (``DepthAnythingV2`` also present)
 * ``models.HOIDETR`` and ``models.Hands23`` aliases of ``HandInteractionDetector``
 * ``image.FeatureExtractor``: image -> embedding ``(C,)`` and dense feature map
