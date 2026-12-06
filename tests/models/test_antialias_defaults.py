@@ -17,6 +17,7 @@ from trtutils.image import (
     FeatureExtractor,
     HandInteractionDetector,
     ImageRestorer,
+    ImageEncoder,
     OBBDetector,
     PoseEstimator,
     Segmenter,
@@ -62,6 +63,8 @@ ANTIALIASED = {
     # person re-ID models whose torchreid / FastReID test transform resizes PIL images
     "FastReID",
     "OSNet",
+    # SAM resizes PIL images, antialiased
+    "MobileSAMEncoder",
     # timm classifiers
     "DeiT",
     "DeiT3",
@@ -76,7 +79,8 @@ ANTIALIASED = {
     "RTDETRv4",
 }
 # OCR preprocesses with its own bit-exact OpenCV pipeline and has no antialias option
-NO_OPTION = {"PPOCR", "PPOCRDetector", "PPOCRRecognizer"}
+# the SAM mask decoder takes no image; MobileSAM is not an ImageModel, its test is below
+NO_OPTION = {"PPOCR", "PPOCRDetector", "PPOCRRecognizer", "MobileSAM", "MobileSAMDecoder"}
 
 
 def _default(cls: type) -> object:
@@ -107,12 +111,18 @@ def test_wrapper_antialias_default(name) -> None:
             OBBDetector,
             SemanticSegmenter,
             ImageRestorer,
+            ImageEncoder,
         )
     ],
 )
 def test_task_antialias_default(cls) -> None:
     """Task models default antialias off."""
     assert _default(cls) is False
+
+
+def test_mobile_sam_antialias_default() -> None:
+    """MobileSAM forwards antialias to its encoder, on as the encoder's default."""
+    assert _default(models.MobileSAM) is _default(models.MobileSAMEncoder) is True
 
 
 def test_antialiased_names_exist() -> None:
