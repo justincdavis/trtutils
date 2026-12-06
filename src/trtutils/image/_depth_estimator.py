@@ -55,6 +55,7 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
         postprocessor: str | None = None,
         cpu_resize: bool | None = None,
         normalize: bool = True,
+        antialias: bool = False,
         no_warn: bool | None = None,
         verbose: bool | None = None,
     ) -> None:
@@ -127,6 +128,10 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
             Whether to min-max normalize each depth map to [0, 1]. Set False to get
             the raw network output, e.g. metres from a metric depth model.
             Default is True.
+        antialias : bool, optional
+            Whether downscales are antialiased: filtered with a tent as wide as the scale
+            factor, per axis, as PIL's BILINEAR and torchvision's ``antialias=True`` do.
+            Default is False, see :class:`ImageModel`.
         no_warn : bool, optional
             If True, suppresses warnings from TensorRT during engine deserialization.
             Default is None, which means warnings will be shown.
@@ -158,6 +163,7 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
             cuda_graph=cuda_graph,
             postprocessor=postprocessor,
             cpu_resize=cpu_resize,
+            antialias=antialias,
             no_warn=no_warn,
             verbose=verbose,
             output_schema=output_schema,

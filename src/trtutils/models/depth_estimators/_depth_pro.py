@@ -57,6 +57,7 @@ class DepthPro2(DepthEstimator, Model):
         postprocessor: str | None = None,
         cpu_resize: bool | None = None,
         normalize: bool = False,
+        antialias: bool = False,
         no_warn: bool | None = None,
         verbose: bool | None = None,
     ) -> None:
@@ -79,6 +80,7 @@ class DepthPro2(DepthEstimator, Model):
             postprocessor=postprocessor,
             cpu_resize=cpu_resize,
             normalize=normalize,
+            antialias=antialias,
             no_warn=no_warn,
             verbose=verbose,
         )
@@ -124,6 +126,7 @@ class DepthPro(DepthEstimator, Model):
         postprocessor: str | None = None,
         cpu_resize: bool | None = None,
         normalize: bool = False,
+        antialias: bool = False,
         no_warn: bool | None = None,
         verbose: bool | None = None,
     ) -> None:
@@ -146,6 +149,7 @@ class DepthPro(DepthEstimator, Model):
             postprocessor=postprocessor,
             cpu_resize=cpu_resize,
             normalize=normalize,
+            antialias=antialias,
             no_warn=no_warn,
             verbose=verbose,
         )
