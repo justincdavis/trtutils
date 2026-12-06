@@ -108,6 +108,7 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
         cuda_graph: bool | None = None,
         postprocessor: str | None = None,
         cpu_resize: bool | None = None,
+        antialias: bool = False,
         no_warn: bool | None = None,
         verbose: bool | None = None,
     ) -> None:
@@ -172,6 +173,9 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Images keep their size, so this only
             moves the copy. Default is None, see :class:`ImageModel`.
+        antialias : bool, optional
+            Accepted for parity with the other image models; images are never rescaled,
+            so it has no effect. Default is False, see :class:`ImageModel`.
         no_warn : bool, optional
             If True, suppresses warnings from TensorRT during engine deserialization.
             Default is None, which means warnings will be shown.
@@ -205,6 +209,7 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
             cuda_graph=cuda_graph,
             postprocessor=postprocessor,
             cpu_resize=cpu_resize,
+            antialias=antialias,
             no_warn=no_warn,
             verbose=verbose,
             output_schema=output_schema,
@@ -274,6 +279,7 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
         resize: str | None = None,
         method: str | None = None,
         *,
+        antialias: bool | None = None,
         no_copy: bool | None = None,
         verbose: bool | None = None,
     ) -> tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]:
@@ -292,6 +298,8 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
         method : str, optional
             The underlying preprocessor to use, as in :meth:`get_preprocessor`.
             By default None, which will use the preprocessor stated in the constructor.
+        antialias : bool, optional
+            Passed on to the preprocessor; images are never rescaled, so it has no effect.
         no_copy : bool, optional
             If True and using CUDA, do not copy the
             data from the allocated memory. If the data
@@ -315,7 +323,14 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
             err_msg = f"{self._tag}: image restoration does not rescale, got resize={resize!r}"
             raise ValueError(err_msg)
         batch = [images] if isinstance(images, (np.ndarray, Buffer)) else images
-        return super().preprocess(self._fit(batch), resize, method, no_copy=no_copy, verbose=verbose)
+        return super().preprocess(
+            self._fit(batch),
+            resize,
+            method,
+            antialias=antialias,
+            no_copy=no_copy,
+            verbose=verbose,
+        )
 
     def prepare_inputs(
         self: Self,
