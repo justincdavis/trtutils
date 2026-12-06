@@ -188,6 +188,20 @@ EXPORT_CASES = [
     pytest.param(
         "fastreid_sbs_s50_msmt17", {"batch": 2}, {"input": [2, 3, 384, 128]}, id="fastreid-sbs-b2"
     ),
+    # over 2GB: weights in a .data sidecar, simplify skipped
+    pytest.param(
+        "dinov3_vith16plus",
+        {"simplify": True},
+        {"input": [_BATCH, 3, 256, 256]},
+        id="timm-features-external-data",
+    ),
+    # convnext snaps to its total stride (32), not a patch size
+    pytest.param(
+        "dinov3_convnext_tiny",
+        {"imgsz": 250},
+        {"input": [_BATCH, 3, 224, 224]},
+        id="timm-features-convnext",
+    ),
     pytest.param("hands23_x101", {}, {"input": [1, 3, 800, 800]}, id="hands23"),
     pytest.param("ppocrv4_det", {}, {"x": [None, 3, None, None]}, id="ppocr-det"),
     pytest.param("ppocrv4_rec", {}, {"x": [None, 3, None, None]}, id="ppocr-rec"),

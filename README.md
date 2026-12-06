@@ -166,7 +166,7 @@ describes each family.
 - **Pose estimation**: YOLOv8, v11, and v26 (`-pose`); RTMO (s, m, l)
 - **Face detection** (boxes + 5 landmarks, through `PoseEstimator`): YuNet
 - **Oriented bounding boxes**: YOLOv8, v11, and v26 (`-obb`)
-- **Feature extraction** (image embeddings and dense feature maps): DINOv3 ViT-S, S+, and B
+- **Feature extraction** (image embeddings and dense feature maps): DINOv3 ViT-S, S+, B, L, and H+; DINOv3 ConvNeXt-T, S, B, and L
 - **Depth estimation**: Depth-Anything V1, V2 (relative and metric), and V3; Depth Pro and Depth Pro 2 (metric, non-commercial weights)
 - **Person re-identification** (feature extractors for tracking): OSNet x0.25, x0.5, x0.75, and x1.0 (MSMT17 and Market-1501 weights); FastReID BoT, AGW, and SBS (ResNet-50, ResNet-50-IBN, ResNeSt-50, ResNet-101-IBN; Market-1501 and MSMT17 weights)
 - **Hand-object interaction**: HOI-DETR and Hands23
