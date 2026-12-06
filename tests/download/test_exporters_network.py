@@ -226,6 +226,9 @@ EXPORT_CASES = [
     pytest.param("ppocrv5_server_det", {}, {"x": [None, 3, None, None]}, id="ppocrv5-server-det"),
     pytest.param("ppocrv5_mobile_rec", {}, {"x": [None, 3, 48, None]}, id="ppocrv5-mobile-rec"),
     pytest.param("ppocrv5_server_rec", {}, {"x": [None, 3, 48, None]}, id="ppocrv5-server-rec"),
+    pytest.param(
+        "realesrgan_general_x4v3", {"imgsz": (64, 96)}, {"input": [1, 3, 64, 96]}, id="realesrgan"
+    ),
 ]
 
 

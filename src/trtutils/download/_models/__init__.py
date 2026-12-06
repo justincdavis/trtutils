@@ -18,6 +18,7 @@ from ._hands23 import export_hands23
 from ._hoi_detr import export_hoi_detr
 from ._osnet import export_osnet
 from ._ppocr import export_ppocr
+from ._realesrgan import export_realesrgan
 from ._rfdetr import export_rfdetr
 from ._rtdetr import export_rtdetrv1, export_rtdetrv2, export_rtdetrv3
 from ._rtmo import export_rtmo
@@ -84,6 +85,7 @@ EXPORTERS: dict[str, Exporter] = {
     "hoi_detr": Exporter(export_hoi_detr),
     "osnet": Exporter(export_osnet, batch=True, dynamic_default=True, hw=True),
     "ppocr": Exporter(export_ppocr),
+    "realesrgan": Exporter(export_realesrgan, hw=True),
     "rfdetr": Exporter(export_rfdetr),
     "rtdetrv1": Exporter(export_rtdetrv1),
     "rtdetrv2": Exporter(export_rtdetrv2),
@@ -125,6 +127,7 @@ __all__ = [
     "export_hoi_detr",
     "export_osnet",
     "export_ppocr",
+    "export_realesrgan",
     "export_rfdetr",
     "export_rtdetrv1",
     "export_rtdetrv2",

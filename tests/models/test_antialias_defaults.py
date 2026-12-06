@@ -16,6 +16,7 @@ from trtutils.image import (
     Detector,
     FeatureExtractor,
     HandInteractionDetector,
+    ImageRestorer,
     OBBDetector,
     PoseEstimator,
     Segmenter,
@@ -104,6 +105,7 @@ def test_wrapper_antialias_default(name) -> None:
             PoseEstimator,
             OBBDetector,
             SemanticSegmenter,
+            ImageRestorer,
         )
     ],
 )

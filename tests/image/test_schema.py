@@ -16,6 +16,7 @@ from trtutils.image import (
     DepthEstimator,
     FeatureExtractor,
     ImageModel,
+    ImageRestorer,
     SemanticSegmenter,
     TextDetector,
     TextRecognizer,
@@ -25,6 +26,7 @@ from trtutils.image._schema import (
     DepthEstimatorOutputSchema,
     FeatureExtractorOutputSchema,
     HandInteractionOutputSchema,
+    ImageRestorerOutputSchema,
     InputSchema,
     OBBDetectorOutputSchema,
     OutputSchema,
@@ -81,6 +83,7 @@ _HOI = HandInteractionOutputSchema
 _CLS = ClassifierOutputSchema
 _DEPTH = DepthEstimatorOutputSchema
 _FEAT = FeatureExtractorOutputSchema
+_RESTORE = ImageRestorerOutputSchema
 _TDET = TextDetectorOutputSchema
 _TREC = TextRecognizerOutputSchema
 _SEM = SemanticSegmenterOutputSchema
@@ -117,6 +120,9 @@ _SEM = SemanticSegmenterOutputSchema
         pytest.param(_FEAT, ("pooled",), None, "GENERIC", id="feat-generic-fallback"),
         pytest.param(_FEAT, ("embedding", "extra"), None, "GENERIC", id="feat-generic-extra-output"),
         pytest.param(_FEAT, _FEAT.EMBEDDING_MAP.value, "GENERIC", "GENERIC", id="feat-generic-str"),
+        pytest.param(_RESTORE, ("output",), None, "REAL_ESRGAN", id="restore-real-esrgan-auto"),
+        pytest.param(_RESTORE, ("sr",), None, "GENERIC", id="restore-generic-fallback"),
+        pytest.param(_RESTORE, ("output",), "GENERIC", "GENERIC", id="restore-generic-str"),
         pytest.param(_TDET, ("sigmoid_0.tmp_0",), None, "PADDLE", id="text-det-paddle-auto"),
         pytest.param(_TDET, ("maps",), None, "GENERIC", id="text-det-generic-fallback"),
         pytest.param(_TDET, ("sigmoid_0.tmp_0",), "GENERIC", "GENERIC", id="text-det-generic-str"),
@@ -171,6 +177,7 @@ def test_resolve_schema(schema_cls, outputs, override, expected) -> None:
         pytest.param(
             _FEAT, ("embedding",), _FEAT.EMBEDDING_MAP, "match no", id="feat-map-on-embedding"
         ),
+        pytest.param(_RESTORE, ("sr",), "REAL_ESRGAN", "match no", id="restore-named-override"),
         pytest.param(_TDET, ("maps",), "PADDLE", "match no", id="text-det-named-override"),
         pytest.param(_TREC, ("logits",), _TREC.PADDLE, "match no", id="text-rec-named-override"),
         pytest.param(
@@ -232,6 +239,7 @@ _REC_KWARGS = {"character_dict": [str(i) for i in range(158)]}
         pytest.param(DepthEstimator, {}, _DEPTH.GENERIC, id="depth-estimator"),
         pytest.param(FeatureExtractor, {}, _FEAT.GENERIC, id="feature-extractor"),
         pytest.param(SemanticSegmenter, {}, _SEM.GENERIC, id="semantic-segmenter"),
+        pytest.param(ImageRestorer, {}, _RESTORE.GENERIC, id="image-restorer"),
         pytest.param(TextDetector, {}, _TDET.GENERIC, id="text-detector"),
         pytest.param(TextRecognizer, _REC_KWARGS, _TREC.GENERIC, id="text-recognizer"),
     ],

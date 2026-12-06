@@ -14,7 +14,7 @@ A high-level Python interface for TensorRT inference, providing a simple and uni
 
 - `TRTEngine` runs any TensorRT engine, with async_v2 and async_v3 backends, CUDA graphs, and pagelocked or unified memory
 - `Buffer` inputs on the host or the device; `Buffer.wrap` views NumPy, CuPy, and PyTorch arrays without copying
-- Image models in `trtutils.image`: `Detector`, `Classifier`, `Segmenter`, `PoseEstimator`, `OBBDetector`, `DepthEstimator`, `FeatureExtractor`, `SemanticSegmenter`, `HandInteractionDetector`, and `OCR` (text detection plus recognition)
+- Image models in `trtutils.image`: `Detector`, `Classifier`, `Segmenter`, `PoseEstimator`, `OBBDetector`, `DepthEstimator`, `FeatureExtractor`, `SemanticSegmenter`, `HandInteractionDetector`, `ImageRestorer` (super-resolution), and `OCR` (text detection plus recognition)
 - SAHI (sliced inference) for any detector, with `SAHI`
 - Preprocessing on the CPU, CUDA, TensorRT or a DLA (`preprocessor="cpu" | "cuda" | "trt" | "dla0" | "dla1"`), optionally resizing on the CPU first (`cpu_resize=True`), and CPU or CUDA postprocessing (`postprocessor="cpu" | "cuda"`)
 - Pre-configured `trtutils.models` wrappers with `download()` and `build()`
@@ -108,7 +108,7 @@ shape of the Buffers it is given and returns outputs of the matching shape.
 
 The task models in `trtutils.image` (`Detector`, `Classifier`, `Segmenter`,
 `PoseEstimator`, `OBBDetector`, `DepthEstimator`, `FeatureExtractor`, `SemanticSegmenter`,
-`HandInteractionDetector`, and `OCR`) bundle preprocessing and postprocessing around an engine:
+`HandInteractionDetector`, `ImageRestorer`, and `OCR`) bundle preprocessing and postprocessing around an engine:
 
 ```python
 import cv2
@@ -171,6 +171,7 @@ describes each family.
 - **Person re-identification** (feature extractors for tracking): OSNet x0.25, x0.5, x0.75, and x1.0 (MSMT17 and Market-1501 weights); FastReID BoT, AGW, and SBS (ResNet-50, ResNet-50-IBN, ResNeSt-50, ResNet-101-IBN; Market-1501 and MSMT17 weights)
 - **Hand-object interaction**: HOI-DETR and Hands23
 - **OCR**: PP-OCRv4 and PP-OCRv5 (mobile and server) text detection and recognition
+- **Image restoration / super-resolution**: Real-ESRGAN (x4plus, x2plus, general-x4v3)
 
 ## Documentation
 
@@ -180,7 +181,7 @@ For detailed documentation, including advanced usage, examples, and API referenc
 
 Check out our [examples directory](examples/) for more detailed usage examples, including:
 - Basic engine usage (`engine.py`) and the Jetson helpers (`jetson.py`)
-- End-to-end image models (`image/`: detection, classification, segmentation, semantic segmentation, pose, OBB, depth, feature extraction, OCR, hand-object interaction, SAHI)
+- End-to-end image models (`image/`: detection, classification, segmentation, semantic segmentation, pose, OBB, depth, feature extraction, OCR, hand-object interaction, super-resolution, SAHI)
 - Engine building (`build.py`, `builder/dla.py`)
 - Benchmarking and profiling utilities (`benchmark.py`, `profile_engine.py`)
 

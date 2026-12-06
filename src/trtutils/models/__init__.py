@@ -120,6 +120,8 @@ Classes
     Alias for the FeatureExtractor class with args preset for FastReID person re-ID.
 :class:`DINOv3ConvNeXt`
     Alias for the FeatureExtractor class with args preset for the DINOv3 ConvNeXt backbones.
+:class:`RealESRGAN`
+    Alias for the ImageRestorer class with args preset for Real-ESRGAN.
 :class:`PPOCRDetector`
     Alias for the TextDetector class with args preset for PaddleOCR (PP-OCR) detection.
 :class:`PPOCRRecognizer`
@@ -230,6 +232,7 @@ from .detectors import (
 )
 from .feature_extractors import DINOv2, DINOv3, DINOv3ConvNeXt
 from .hand_interaction import HOIDETR, Hands23
+from .image_restorers import RealESRGAN
 from .obb_detectors import YOLOv8OBB, YOLOv11OBB, YOLOv26OBB
 from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
@@ -282,6 +285,7 @@ __all__ = [
     "RTDETRv2",
     "RTDETRv3",
     "RTDETRv4",
+    "RealESRGAN",
     "RegNet",
     "ResNeXt",
     "ResNet",
