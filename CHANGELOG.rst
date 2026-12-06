@@ -397,6 +397,9 @@ Performance
 
 Fixed
 ^^^^^
+* ``PlacementReport.network_devices`` places the layers of TensorRT 10 Myelin engines, which
+  suffix layer names with ``_myl<graph>_<layer>`` and list fused layers only in the inspector
+  ``Metadata``; it was empty for them. New ``EngineLayer.onnx_layers`` holds those names
 * ``ImageBatcher`` (and the CLI's INT8 calibration) feeds RGB images, as the image models do at
   inference. It fed OpenCV's BGR, so INT8 engines were calibrated on swapped channels. New
   ``mean`` / ``std`` normalize like the image models; ``bgr=True`` (``--bgr``) keeps BGR for
