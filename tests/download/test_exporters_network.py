@@ -176,6 +176,19 @@ EXPORT_CASES = [
     pytest.param("rtmo_s", {}, {"input": [None, 3, 640, 640]}, id="rtmo"),
     pytest.param("yunet", {}, {"input": [1, 3, 640, 640]}, id="yunet"),
     pytest.param("yunet", {"imgsz": 330}, {"input": [1, 3, 320, 320]}, id="yunet-adjusted"),
+    pytest.param("mobile_sam_encoder", {}, {"images": [1, 3, 1024, 1024]}, id="mobile-sam-encoder"),
+    pytest.param(
+        "mobile_sam_decoder",
+        {},
+        {
+            "image_embeddings": [1, 256, 64, 64],
+            "point_coords": [None, None, 2],
+            "point_labels": [None, None],
+            "mask_input": [1, 1, 256, 256],
+            "has_mask_input": [1],
+        },
+        id="mobile-sam-decoder",
+    ),
 ]
 
 
