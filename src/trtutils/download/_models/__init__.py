@@ -22,8 +22,8 @@ from ._realesrgan import export_realesrgan
 from ._rfdetr import export_rfdetr
 from ._rtdetr import export_rtdetrv1, export_rtdetrv2, export_rtdetrv3
 from ._rtmo import export_rtmo
-from ._segformer import export_segformer
 from ._sam import export_mobile_sam, export_sam
+from ._segformer import export_segformer
 from ._timm import export_timm_classifier, export_timm_features
 from ._torchvision import export_torchvision_classifier, export_torchvision_segmenter
 from ._ultralytics import export_ultralytics, export_yoloe, export_yoloe_pf
@@ -138,8 +138,8 @@ __all__ = [
     "export_rtdetrv3",
     "export_rtdetrv4",
     "export_rtmo",
-    "export_segformer",
     "export_sam",
+    "export_segformer",
     "export_timm_classifier",
     "export_timm_features",
     "export_torchvision_classifier",
