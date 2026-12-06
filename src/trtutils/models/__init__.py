@@ -227,7 +227,6 @@ from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
 from .reid import OSNet
 from .segmenters import YOLOE, YOLOv8Seg, YOLOv9Seg, YOLOv11Seg, YOLOv12Seg, YOLOv26Seg
-from .reid import OSNet
 from .semantic_segmenters import DeepLabV3
 
 __all__ = [
