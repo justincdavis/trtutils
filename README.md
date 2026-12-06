@@ -170,7 +170,7 @@ describes each family.
 - **Depth estimation**: Depth-Anything V1, V2 (relative and metric), and V3; Depth Pro and Depth Pro 2 (metric, non-commercial weights)
 - **Person re-identification** (feature extractors for tracking): OSNet x0.25, x0.5, x0.75, and x1.0 (MSMT17 and Market-1501 weights); FastReID BoT, AGW, and SBS (ResNet-50, ResNet-50-IBN, ResNeSt-50, ResNet-101-IBN; Market-1501 and MSMT17 weights)
 - **Hand-object interaction**: HOI-DETR and Hands23
-- **OCR**: PP-OCR text detection and recognition
+- **OCR**: PP-OCRv4 and PP-OCRv5 (mobile and server) text detection and recognition
 
 ## Documentation
 
