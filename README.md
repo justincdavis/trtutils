@@ -170,7 +170,7 @@ describes each family.
 - **Depth estimation**: Depth-Anything V1, V2 (relative and metric), and V3; Depth Pro and Depth Pro 2 (metric, non-commercial weights)
 - **Hand-object interaction**: HOI-DETR and Hands23
 - **OCR**: PP-OCR text detection and recognition
-- **Promptable segmentation**: MobileSAM; SAM ViT-B and ViT-L
+- **Promptable segmentation**: MobileSAM; SAM ViT-B and ViT-L; SAM 2.1 (image mode)
 
 ## Documentation
 
