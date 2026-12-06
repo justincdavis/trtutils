@@ -107,6 +107,7 @@ class SAMEncoder(ImageEncoder, Model):
         cuda_graph: bool | None = None,
         postprocessor: str | None = None,
         cpu_resize: bool | None = None,
+        antialias: bool = True,
         no_warn: bool | None = None,
         verbose: bool | None = None,
     ) -> None:
@@ -129,6 +130,7 @@ class SAMEncoder(ImageEncoder, Model):
             cuda_graph=cuda_graph,
             postprocessor=postprocessor,
             cpu_resize=cpu_resize,
+            antialias=antialias,
             no_warn=no_warn,
             verbose=verbose,
         )
@@ -290,6 +292,7 @@ class SAM(PromptableSegmenter):
         unified_mem: bool | None = None,
         cuda_graph: bool | None = None,
         cpu_resize: bool | None = None,
+        antialias: bool = True,
         no_warn: bool | None = None,
         verbose: bool | None = None,
     ) -> None:
@@ -342,6 +345,10 @@ class SAM(PromptableSegmenter):
         cpu_resize : bool, optional
             Whether the encoder resizes images on the CPU, see
             :class:`~trtutils.image.ImageModel`. Default is None.
+        antialias : bool, optional
+            Whether downscales are antialiased: filtered with a tent as wide as the scale
+            factor, per axis, as PIL's BILINEAR and torchvision's ``antialias=True`` do.
+            Default is True, see :class:`ImageModel`.
         no_warn : bool, optional
             If True, suppresses warnings from TensorRT during engine deserialization.
             Default is None, which means warnings will be shown.
@@ -362,6 +369,7 @@ class SAM(PromptableSegmenter):
             unified_mem=unified_mem,
             cuda_graph=cuda_graph,
             cpu_resize=cpu_resize,
+            antialias=antialias,
             no_warn=no_warn,
             verbose=verbose,
         )
