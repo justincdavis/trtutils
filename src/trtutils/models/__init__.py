@@ -138,6 +138,8 @@ Classes
     Alias for the SemanticSegmenter class with args preset for torchvision DeepLabV3.
 :class:`YOLOE`
     Alias for the Segmenter class with args preset for YOLOE (open-vocabulary).
+:class:`SegFormer`
+    Alias for the SemanticSegmenter class with args preset for Hugging Face SegFormer.
 :class:`YOLOv8Pose`
     Alias for the PoseEstimator class with args preset for YOLOv8-Pose.
 :class:`YOLOv11Pose`
@@ -231,7 +233,7 @@ from .ocr import PPOCR, PPOCRDetector, PPOCRRecognizer
 from .pose_estimators import RTMO, YOLOv8Pose, YOLOv11Pose, YOLOv26Pose, YuNet
 from .reid import FastReID, OSNet
 from .segmenters import YOLOE, YOLOv8Seg, YOLOv9Seg, YOLOv11Seg, YOLOv12Seg, YOLOv26Seg
-from .semantic_segmenters import DeepLabV3
+from .semantic_segmenters import DeepLabV3, SegFormer
 
 __all__ = [
     "DEIM",
@@ -280,6 +282,7 @@ __all__ = [
     "RegNet",
     "ResNeXt",
     "ResNet",
+    "SegFormer",
     "ShuffleNetV2",
     "SqueezeNet",
     "SwinTransformer",

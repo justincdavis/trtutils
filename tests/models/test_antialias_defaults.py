@@ -30,6 +30,8 @@ pytestmark = pytest.mark.cpu
 ANTIALIASED = {
     # torchvision semantic segmenters
     "DeepLabV3",
+    # Hugging Face image processor resizes PIL images
+    "SegFormer",
     # torchvision classifiers
     "AlexNet",
     "ConvNeXt",
