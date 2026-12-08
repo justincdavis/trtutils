@@ -397,6 +397,9 @@ Performance
 
 Fixed
 ^^^^^
+* ``research.axonn.build_engine`` without ``calibration_cache`` no longer fails its final INT8
+  build (TensorRT ``_Map_base::at``) after the DLA profiling build used up the batcher: both builds
+  share one temporary calibration cache
 * ``ImageBatcher`` (and the CLI's INT8 calibration) feeds RGB images, as the image models do at
   inference. It fed OpenCV's BGR, so INT8 engines were calibrated on swapped channels. New
   ``mean`` / ``std`` normalize like the image models; ``bgr=True`` (``--bgr``) keeps BGR for

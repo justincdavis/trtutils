@@ -115,3 +115,28 @@ class TestBuildEngine:
             assert energy_mj > 0
             assert transitions >= 0
             assert gpu_layers + dla_layers > 0
+
+
+def test_build_engine_reuses_profiling_calibration_cache(monkeypatch, tmp_path) -> None:
+    """The final build reads the profiling build's calibration (a batcher yields once)."""
+    from trtutils.research.axonn import _axonn
+
+    profiled: list[object] = []
+    built: list[object] = []
+
+    def fake_profile(**kwargs: object) -> tuple[list, dict]:
+        profiled.append(kwargs["calibration_cache"])
+        return [], {}
+
+    monkeypatch.setattr(_axonn, "_profile", fake_profile)
+    monkeypatch.setattr(_axonn, "_solve", lambda **_: None)
+    monkeypatch.setattr(
+        _axonn, "trt_build_engine", lambda **kwargs: built.append(kwargs["calibration_cache"])
+    )
+
+    _axonn.build_engine(
+        onnx=tmp_path / "m.onnx", output=tmp_path / "m.engine", calibration_batcher=None
+    )
+
+    assert profiled[0] is not None
+    assert built == profiled
