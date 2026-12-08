@@ -28,6 +28,7 @@ _REFORMAT_TYPES = frozenset({"Reformat", "NoOp"})
 _FOLDED_TYPES = frozenset({"CONSTANT", "IDENTITY", "SHUFFLE"})
 _FOREIGN_NODE = re.compile(r"^\{ForeignNode\[(.*)\]\}$", re.DOTALL)
 _MAX_NAME = 100
+_ONNX_LAYER = re.compile(r"\[ONNX Layer: ([^\]]+)\]")
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,9 @@ class EngineLayer:
     origin : str
         The inspector ``Origin``, e.g. ``"REFORMAT"`` for an inserted reformat or
         ``"CONCAT"`` for a copy that runs a network Concat, empty if not reported.
+    onnx_layers : tuple[str, ...]
+        The network layers the inspector ``Metadata`` says the layer runs, e.g. a Myelin
+        layer and the layers fused into it, empty if not reported.
 
     """
 
@@ -57,6 +61,7 @@ class EngineLayer:
     inputs: tuple[str, ...] = ()
     outputs: tuple[str, ...] = ()
     origin: str = ""
+    onnx_layers: tuple[str, ...] = ()
 
     @property
     def kind(self: Self) -> str:
@@ -158,6 +163,7 @@ class PlacementReport:
                 inputs=tuple(tensor["Name"] for tensor in layer.get("Inputs", [])),
                 outputs=tuple(tensor["Name"] for tensor in layer.get("Outputs", [])),
                 origin=layer.get("Origin", ""),
+                onnx_layers=tuple(_ONNX_LAYER.findall(layer.get("Metadata", ""))),
             )
             for layer in layers
         ]
@@ -185,7 +191,12 @@ class PlacementReport:
 
         """
         engine_layers: list[dict[str, Any]] = [
-            {**layer, "inputs": tuple(layer["inputs"]), "outputs": tuple(layer["outputs"])}
+            {
+                **layer,
+                "inputs": tuple(layer["inputs"]),
+                "outputs": tuple(layer["outputs"]),
+                "onnx_layers": tuple(layer.get("onnx_layers", ())),
+            }
             for layer in data["engine_layers"]
         ]
         network_layers: list[dict[str, Any]] = [
@@ -312,12 +323,14 @@ class PlacementReport:
         """
         The device, ``"dla"`` or ``"gpu"``, of each network layer.
 
-        A network layer runs on the GPU when a GPU compute layer names it or an internal
+        A network layer runs on the GPU when a GPU compute layer names it (in its name or
+        its ``Metadata``, which also lists the layers Myelin fused into it) or an internal
         GPU copy (not an inserted ``REFORMAT``) writes its output. Otherwise it runs where
         the subgraph whose ``{ForeignNode[first...last]}`` range holds it runs, DLA
         subgraphs first. Layers TensorRT folded or fused away are missing.
         """
         gpu_names = [layer.name for layer in self.gpu_compute_layers]
+        gpu_onnx = {name for layer in self.gpu_compute_layers for name in layer.onnx_layers}
         copied = {
             tensor
             for r in self.internal_reformat_layers
@@ -328,7 +341,11 @@ class PlacementReport:
         devices: dict[str, str] = {}
         for n in placed:
             pattern = re.compile(r"(?<![\w/])" + re.escape(n.name) + r"(?!\w)")
-            if copied.intersection(n.outputs) or any(pattern.search(g) for g in gpu_names):
+            if (
+                n.name in gpu_onnx
+                or copied.intersection(n.outputs)
+                or any(pattern.search(g) for g in gpu_names)
+            ):
                 devices[n.name] = "gpu"
         index = {n.name: n.index for n in self.network_layers}
         for layer in sorted(self.engine_layers, key=lambda layer: layer.kind != "dla"):
