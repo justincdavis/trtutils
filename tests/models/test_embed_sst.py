@@ -10,7 +10,7 @@ import pytest
 
 from tests.conftest import DATA_DIR
 from tests.models.test_detectors import _assert_same_detections
-from tests.models.test_hand_interaction_models import _assert_interactions_close
+from tests.models.test_hand_interaction_models import _assert_interactions_close, _trt86_hands23
 from trtutils.models import RFDETR, DepthAnythingV2, Hands23, ResNet, RTDETRv3, YOLOv10
 
 
@@ -80,6 +80,7 @@ def _assert_same_interactions(left, right) -> None:
             "people",
             _assert_same_interactions,
             id="hands23",
+            marks=_trt86_hands23,
         ),
     ],
 )
