@@ -84,7 +84,7 @@ class FeatureExtractor(ImageModel, FeatureExtractorInterface):
             The options are ['cpu', 'cuda', 'trt', 'dla0', 'dla1'], default is 'cuda'.
         resize_method : str
             The type of resize algorithm to use.
-            The options are ['letterbox', 'linear', 'center_crop'], default is 'linear'.
+            The options are ['letterbox', 'linear', 'center_crop', 'pad'], default is 'linear'.
         mean : tuple[float, float, float] | None, optional
             The mean values to use for the imagenet normalization.
             By default, (0.485, 0.456, 0.406) (ImageNet mean).
@@ -125,8 +125,8 @@ class FeatureExtractor(ImageModel, FeatureExtractorInterface):
             Preprocessing and postprocessing run outside the graphs.
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
-            Where to postprocess, 'cpu' or 'cuda'. Default is None, which
-            keeps 'cpu' unless the task's CUDA postprocessor is the default.
+            Where to postprocess. Feature extractors only have a CPU postprocessor, so
+            only 'cpu' (the default, None) is valid and 'cuda' raises a ValueError.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -206,7 +206,7 @@ class FeatureExtractor(ImageModel, FeatureExtractorInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
+        outputs : list[np.ndarray] | list[Buffer]
             The raw outputs from the engine to postprocess.
         normalize : bool, optional
             Whether to L2 normalize the embeddings.

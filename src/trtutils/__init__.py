@@ -21,13 +21,18 @@ Submodules
 :mod:`download`
     A module for downloading and converting models to ONNX.
 :mod:`jetson`
-    A module implementating additional functionality for Jetson devices.
+    A module implementing additional functionality for Jetson devices (only
+    available when its dependencies import).
 :mod:`image`
     A module for image processing with TensorRT.
 :mod:`models`
     A module containing implementations of DNN models.
 :mod:`inspect`
     A module for inspecting TensorRT engines.
+:mod:`parallel`
+    A module for running engines and models in parallel.
+:mod:`research`
+    A module containing research and experimental code.
 :mod:`trtexec`
     A module for utilities related to the trtexec tool.
 
@@ -37,6 +42,8 @@ Classes
     A dataclass for storing profiling information from benchmarking engines.
 :class:`Buffer`
     One contiguous, typed allocation on the host or device; the TRTEngine input type.
+:class:`Device`
+    Context manager for saving and restoring the current CUDA device.
 :class:`MemoryLocation`
     Where a Buffer resides: host or device.
 :class:`Metric`
@@ -54,10 +61,16 @@ Functions
     Build a TensorRT engine.
 :func:`find_trtexec`
     Find an instance of the trtexec binary on the system.
+:func:`get_device`
+    Get the current CUDA device.
 :func:`inspect_engine`
     Inspect a TensorRT engine.
+:func:`profile_engine`
+    Profile a TensorRT engine.
 :func:`run_trtexec`
     Run a command with trtexec.
+:func:`set_device`
+    Set the current CUDA device.
 :func:`set_log_level`
     Set the log level of the trtutils package.
 :func:`enable_jit`

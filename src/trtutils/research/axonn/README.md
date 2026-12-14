@@ -76,6 +76,7 @@ ONNX model
 ### Python API
 
 ```python
+import numpy as np
 from trtutils.builder import ImageBatcher
 from trtutils.research.axonn import build_engine
 

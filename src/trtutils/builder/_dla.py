@@ -142,21 +142,30 @@ def build_dla_engine(  # noqa: C901, PLR0912, PLR0915
     Automatically build a TensorRT engine for DLA with automatic layer assignments.
 
     This function will:
+
     1. Check which layers can run on DLA
-    2. Find the largest chunk of DLA-compatible layers
+
+    2. Find the largest chunks of DLA-compatible layers
+
     3. Assign those layers to DLA with INT8 precision
+
     4. Assign remaining layers to GPU with FP16 precision
+
+    A model that runs fully on DLA is built for DLA with GPU fallback, and a model
+    with no DLA-compatible layers is built GPU-only with a warning. With
+    ``strongly_typed``, only the device assignments are made.
 
     Parameters
     ----------
     onnx : Path, str
-        The path to the ONNX model or a pre-made TensorRT network
+        The path to the ONNX model
     output_path : Path, str
         The path where the engine should be saved
-    data_batcher : AbstractBatcher
-        The data batcher instance for INT8 calibration
-    dla_core : int
-        The DLA core to use
+    data_batcher : AbstractBatcher, optional
+        The data batcher instance for INT8 calibration. Required unless
+        ``strongly_typed`` is True, which does not take one.
+    dla_core : int, optional
+        The DLA core to use. By default, 0.
     max_chunks : int, optional
         The maximum number of DLA-compatible chunks to assign to the DLA.
         By default 1, which will assign the first compatible chunk.
@@ -177,7 +186,8 @@ def build_dla_engine(  # noqa: C901, PLR0912, PLR0915
         A list of (input_name, shape) pairs to specify the shapes of the input layers.
         For example, shapes=[("images", (1, 3, imgsz, imgsz))] will set the input
         "images" to a fixed shape. This shape will be used as the min, optimal,
-        and max shape for the binding.
+        and max shape for the binding. The shapes are passed on to
+        :func:`build_engine`, so a (min, opt, max) triple works there too.
         By default, None.
     input_tensor_formats : list[tuple[str, trt.DataType, trt.TensorFormat]], optional
         A list of (name, dtype format) to allow deep specification of input layers.

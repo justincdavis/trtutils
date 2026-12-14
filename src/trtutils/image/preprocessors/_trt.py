@@ -87,10 +87,10 @@ class TRTPreprocessor(GPUImagePreprocessor):
         threads : tuple[int, int, int], optional
             The number of threads to use per-block of computation.
             Can be changed depending on GPU size.
-        tag : str
+        tag : str, optional
             The tag to prefix to all logging statements made.
-            By default, 'TRTPreprocessor'
-            If used within a model class, will be the model tag.
+            By default None, which tags 'TRTPreprocessor'; a tag is
+            prefixed to it. If used within a model class, will be the model tag.
         crop_pct : float
             The fraction of the resized image kept by center_crop resizing.
             By default 0.875 (resize 256, crop 224). Ignored by other methods.
@@ -240,18 +240,17 @@ class TRTPreprocessor(GPUImagePreprocessor):
         ----------
         images : Sequence[np.ndarray | Buffer]
             The images to preprocess.
-        resize : str
-            The method to resize the image with.
-            By default letterbox, options are [letterbox, linear, center_crop, pad]
+        resize : str, optional
+            The method to resize the image with, options are
+            [letterbox, linear, center_crop, pad]. By default None, which uses the
+            method given in the constructor.
         antialias : bool, optional
             Whether to antialias downscales. By default None, which uses the value
             given in the constructor.
         no_warn : bool, optional
             If True, do not warn about usage.
         verbose : bool, optional
-            Whether or not to output additional information
-            to stdout. If not provided, will default to overall
-            engines verbose setting.
+            Whether or not to log additional information.
 
         Returns
         -------

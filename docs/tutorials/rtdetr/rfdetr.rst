@@ -29,7 +29,21 @@ RF-DETR models can be automatically downloaded and converted to ONNX format usin
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
+The model class builds the engine with the build hooks its family needs. It also
+sets the input shapes and enables FP16 by default:
+
+.. code-block:: python
+
+    from trtutils.models import RFDETR
+
+    RFDETR.build("rfdetr_n.onnx", "rfdetr_n.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    RFDETR.build("rfdetr_n.onnx", "rfdetr_n_sst.engine", embed_sst=True)
+
+Building with the CLI or the builder directly skips those hooks, so prefer
+the model class where one exists. To build from the ONNX weights directly:
 
 .. code-block:: bash
 
@@ -42,7 +56,7 @@ Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
         --fp16 \
         --shape input:1,3,384,384
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

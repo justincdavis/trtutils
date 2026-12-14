@@ -85,7 +85,8 @@ def identify_quantize_speedups_by_layer(  # noqa: C901
     """
     Identify speedup by layer from INT8 quantization.
 
-    This function builds both FP16 and INT8 engines from an ONNX model (using either a
+    This function builds both FP16 and INT8 engines (the INT8 engine also has FP16
+    enabled) from an ONNX model (using either a
     user-provided build function or :func:`trtutils.builder.build_engine`), profiles
     them layer-by-layer, and computes the speedup percentage for each layer.
 

@@ -11,8 +11,9 @@ Demonstrates :class:`trtutils.core.Device`, device introspection
 :func:`trtutils.core.stream_synchronize`), explicit device memory
 (:func:`trtutils.core.cuda_malloc`, :func:`trtutils.core.cuda_free`,
 :func:`trtutils.core.memcpy_host_to_device` /
-:func:`trtutils.core.memcpy_device_to_host`), and :class:`trtutils.core.CUDAGraph`
-capture/replay wrapped around a synthetic stream sleep.
+:func:`trtutils.core.memcpy_device_to_host`), :class:`trtutils.core.CUDAGraph`
+capture/replay wrapped around an async memcpy, and :class:`trtutils.core.Buffer`
+(the typed host/device allocation that :class:`trtutils.TRTEngine` takes as input).
 
 The goal is to show that the ``core`` module exists and to give a guided
 overview of its building blocks; it is not a deep dive into any one piece.
@@ -24,8 +25,10 @@ import numpy as np
 
 from trtutils import set_log_level
 from trtutils.core import (
+    Buffer,
     CUDAGraph,
     Device,
+    MemoryLocation,
     create_stream,
     cuda_free,
     cuda_malloc,
@@ -90,6 +93,17 @@ def main() -> None:
     graph.invalidate()
     cuda_free(device_ptr)
     destroy_stream(stream)
+
+    # Buffers carry location, dtype and shape; TRTEngine takes them as inputs
+    pinned = Buffer.from_array(host, MemoryLocation.HOST, pinned=True)
+    on_device = Buffer.from_array(host, MemoryLocation.DEVICE)
+    wrapped = Buffer.wrap(host)  # zero-copy view of the numpy array
+    back = Buffer.empty(host.shape, host.dtype)
+    on_device.copy_to(back)
+    print(
+        f"\nBuffers: pinned={pinned.pinned}, on device={on_device.is_device}, "
+        f"wrapped shape={wrapped.shape}, copied back={back.numpy().tolist()}"
+    )
 
 
 if __name__ == "__main__":

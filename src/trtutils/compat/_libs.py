@@ -1,6 +1,14 @@
 # Copyright (c) 2026 Justin Davis (davisjustin302@gmail.com)
 #
 # MIT License
+"""
+Import shims for tensorrt and the cuda-python modules.
+
+Exposes ``trt``, ``cuda`` (driver), ``cudart`` (runtime), ``nvrtc`` and ``cudart_bindings``
+across cuda-python versions. A library that is not installed is replaced with an empty
+module that raises AttributeError on attribute access.
+"""
+
 from __future__ import annotations
 
 import importlib

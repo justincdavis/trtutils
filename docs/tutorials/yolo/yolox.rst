@@ -27,16 +27,28 @@ YOLOX models can be automatically downloaded and converted to ONNX format using 
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, build a TensorRT engine:
+The model class builds the engine, including the NMS:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOX
+
+    YOLOX.build("yoloxs.onnx", "yoloxs.engine")
+
+To build with the CLI instead, use ``build_yolo`` so the NMS is injected:
 
 .. code-block:: bash
 
-    python3 -m trtutils build \
+    python3 -m trtutils build_yolo \
         --onnx PATH_TO_WEIGHTS \
         --output PATH_TO_OUTPUT \
-        --fp16
+        --fp16 \
+        --num_classes 80 \
+        --iou_threshold 0.5 \
+        --conf_threshold 0.25 \
+        --top_k 100
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

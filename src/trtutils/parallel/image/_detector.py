@@ -65,6 +65,49 @@ class EngineInfo:
 
     All fields except engine_path are optional. When None, the value from
     ParallelDetector's constructor will be used as the default.
+
+    Attributes
+    ----------
+    engine_path : Path | str
+        The path to the serialized engine file.
+    detector_class : type[Detector]
+        The Detector class to create for this engine. By default Detector.
+    dla_core : int | None
+        The DLA core to assign DLA layers of the engine to.
+    input_range : tuple[float, float] | None
+        The range of input values which should be passed to the model.
+    preprocessor : str | None
+        The type of preprocessor to use.
+    resize_method : str | None
+        The type of resize algorithm to use.
+    conf_thres : float | None
+        The confidence threshold above which to generate detections.
+    nms_iou_thres : float | None
+        The IOU threshold to use in the optional additional NMS operation.
+    mean : tuple[float, float, float] | None
+        The mean values to use for normalization.
+    std : tuple[float, float, float] | None
+        The standard deviation values to use for normalization.
+    input_schema : str | None
+        The input schema of the engine, overriding auto-detection.
+    output_schema : str | None
+        The output schema of the engine, overriding auto-detection.
+    backend : str | None
+        The execution backend to use.
+    warmup : bool | None
+        Whether or not to run the warmup iterations.
+    pagelocked_mem : bool | None
+        Whether or not to use pagelocked memory for underlying CUDA operations.
+    unified_mem : bool | None
+        Whether or not the system has unified memory.
+    cuda_graph : bool | None
+        Whether or not to enable CUDA graph capture.
+    extra_nms : bool | None
+        Whether or not an additional CPU-side NMS operation should be conducted.
+    agnostic_nms : bool | None
+        Whether or not the additional NMS operation should be class agnostic.
+    cpu_resize : bool | None
+        Whether to resize images on the CPU.
     """
 
     engine_path: Path | str
@@ -396,7 +439,7 @@ class ParallelDetector:
             By default letterbox, options are [letterbox, linear]
         method : str, optional
             The underlying preprocessor to use.
-            Options are 'cpu' and 'cuda'. By default None, which
+            Options are 'cpu', 'cuda', 'trt', 'dla0' or 'dla1'. By default None, which
             will use the preprocessor stated in the constructor.
         antialias : bool, optional
             Whether to antialias downscales. By default None, which uses each
@@ -473,7 +516,7 @@ class ParallelDetector:
             By default letterbox, options are [letterbox, linear]
         method : str, optional
             The underlying preprocessor to use.
-            Options are 'cpu' and 'cuda'. By default None, which
+            Options are 'cpu', 'cuda', 'trt', 'dla0' or 'dla1'. By default None, which
             will use the preprocessor stated in the constructor.
         antialias : bool, optional
             Whether to antialias downscales. By default None, which uses each
@@ -707,7 +750,7 @@ class ParallelDetector:
             The padding per image per model.
         preprocess_method : str, optional
             The method to use for preprocessing.
-            Options are 'cpu', 'cuda', 'trt'. By default None, which
+            Options are 'cpu', 'cuda', 'trt', 'dla0' or 'dla1'. By default None, which
             will use the preprocessor stated in the constructor.
         preprocessed : bool, optional
             Whether or not the inputs are preprocessed
@@ -784,7 +827,7 @@ class ParallelDetector:
             The padding per image from preprocessing.
         preprocess_method : str, optional
             The method to use for preprocessing.
-            Options are 'cpu', 'cuda', 'trt'. By default None, which
+            Options are 'cpu', 'cuda', 'trt', 'dla0' or 'dla1'. By default None, which
             will use the preprocessor stated in the constructor.
         preprocessed : bool, optional
             Whether or not the inputs are preprocessed.

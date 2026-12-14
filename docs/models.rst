@@ -1,8 +1,51 @@
 .. _models:
 
+================
 Supported Models
+================
 
 This page lists all models currently supported by trtutils.
+
+Downloading and building
+------------------------
+
+Every wrapper in ``trtutils.models`` (``YOLOv8``, ``RFDETR``, ``DepthAnythingV2``, ...) has
+a ``download()`` and a ``build()`` classmethod. Each wrapper's family key and default size are
+class attributes (``_model_type``, ``_default_imgsz``); the model names to pass are listed below.
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv8
+
+    YOLOv8.download("yolov8n", "yolov8n.onnx")
+    YOLOv8.build("yolov8n.onnx", "yolov8n.engine")
+    model = YOLOv8("yolov8n.engine")
+
+- ``Model.download(model, output, imgsz=None, opset=17, *, classes=None, simplify=True,
+  no_cache=None, verbose=None)`` exports the model to ONNX. ``imgsz`` is an int (square) or
+  ``(height, width)``; the default is the model's size (the ``_default_imgsz`` noted below).
+  It raises ``ValueError`` for sizes the model does not allow (a fixed size, or not divisible
+  by the patch size or output stride).
+- ``Model.build(onnx, output, imgsz=None, batch_size=1, dla_core=None, opt_level=3, *,
+  verbose=None, embed_sst=False, dynamic_batch=None, **kwargs)`` builds the engine with the
+  model's build hooks. When ``imgsz`` is omitted it is read from the ONNX. ``dynamic_batch``
+  builds an engine that runs any batch from 1 to ``batch_size`` (needs an ONNX with a
+  symbolic batch axis); some families default to it. Other keyword arguments go to
+  :func:`~trtutils.builder.build_engine`.
+- The CLI downloads without the wrapper class:
+
+  .. code-block:: console
+
+      $ python -m trtutils download --model yolov8n --output yolov8n.onnx
+      $ python -m trtutils download --model osnet_x1_0_msmt17 --output osnet.onnx --imgsz 320 160
+      $ python -m trtutils download --model dinov3_vits16 --output dinov3.onnx --dynamic
+      $ python -m trtutils download --list_models
+
+  Options are ``--model``, ``--output``, ``--imgsz SIZE`` or ``--imgsz HEIGHT WIDTH``
+  (non-square sizes only for exporters that accept them), ``--opset`` (default 17),
+  ``--batch``, ``--dynamic`` (a symbolic batch axis; cannot be combined with ``--batch``),
+  ``--classes`` (YOLOE), ``--simplify [TOOL ...]``, ``--no_cache``, ``--requirements_export``
+  and ``--list_models``. Exporters run in their own virtual environment.
 
 Antialiased resizing
 --------------------
@@ -24,7 +67,10 @@ Object Detection
 YOLO Models
 ~~~~~~~~~~~
 
-1. **Ultralytics YOLO** - YOLOv3, YOLOv5, YOLOv8, YOLOv11, and YOLOv26
+All detectors default to 640x640 unless noted. Wrapper classes are in ``trtutils.models``;
+``YOLO`` and ``DETR`` are the generic presets they build on.
+
+1. **Ultralytics YOLO** (``YOLOv3``, ``YOLOv5``, ``YOLOv8``, ``YOLOv11``, ``YOLOv26``)
 
    - YOLOv3: ``yolov3tu``, ``yolov3u``, ``yolov3sppu``
    - YOLOv5: ``yolov5nu``, ``yolov5su``, ``yolov5mu``, ``yolov5lu``, ``yolov5xu`` (and the ``6u`` variants)
@@ -33,79 +79,98 @@ YOLO Models
    - YOLOv26: ``yolov26n``, ``yolov26s``, ``yolov26m``, ``yolov26l``, ``yolov26x``
    - GitHub: `ultralytics/ultralytics <https://github.com/ultralytics/ultralytics>`_
 
-2. **YOLOv7**
-   
+2. **YOLOv7** (``YOLOv7``): ``yolov7t``, ``yolov7m``, ``yolov7x``, ``yolov7w6``, ``yolov7e6``,
+   ``yolov7d6``, ``yolov7e6e``
+
    - GitHub: `WongKinYiu/yolov7 <https://github.com/WongKinYiu/yolov7>`_
 
-3. **YOLOv9**
-   
+3. **YOLOv9** (``YOLOv9``): ``yolov9t``, ``yolov9s``, ``yolov9m``, ``yolov9c``, ``yolov9e`` and
+   the Ultralytics ``u`` variants (``yolov9tu`` ... ``yolov9eu``)
+
    - GitHub: `WongKinYiu/yolov9 <https://github.com/WongKinYiu/yolov9>`_
 
-4. **YOLOv10**
-   
+4. **YOLOv10** (``YOLOv10``): ``yolov10n``, ``yolov10s``, ``yolov10m``, ``yolov10b``,
+   ``yolov10l``, ``yolov10x`` and the ``u`` variants (``yolov10nu``, ``yolov10su``,
+   ``yolov10mu``, ``yolov10lu``, ``yolov10xu``)
+
    - GitHub: `THU-MIG/yolov10 <https://github.com/THU-MIG/yolov10>`_
 
-5. **YOLOv12**
-   
+5. **YOLOv12** (``YOLOv12``): ``yolov12n``, ``yolov12s``, ``yolov12m``, ``yolov12l``,
+   ``yolov12x`` and the ``u`` variants (``yolov12nu`` ... ``yolov12xu``)
+
    - GitHub: `sunsmarterjie/yolov12 <https://github.com/sunsmarterjie/yolov12>`_
 
-6. **YOLOv13**
-   
+6. **YOLOv13** (``YOLOv13``): ``yolov13n``, ``yolov13s``, ``yolov13l``, ``yolov13x``
+
    - GitHub: `iMoonLab/yolov13 <https://github.com/iMoonLab/yolov13>`_
 
-7. **YOLOX**
-   
+7. **YOLOX** (``YOLOX``): ``yoloxn``, ``yoloxt``, ``yoloxs``, ``yoloxm``, ``yoloxl``,
+   ``yoloxx``, ``yolox_darknet``
+
    - GitHub: `Megvii-BaseDetection/YOLOX <https://github.com/Megvii-BaseDetection/YOLOX>`_
 
 DETR Models
 ~~~~~~~~~~~
 
-8. **RT-DETRv1**
-   
+8. **RT-DETRv1** (``RTDETRv1``): ``rtdetrv1_r18``, ``rtdetrv1_r34``, ``rtdetrv1_r50m``,
+   ``rtdetrv1_r50``, ``rtdetrv1_r101``, ``rtdetrv1_lu``, ``rtdetrv1_xu`` (the last two are
+   Ultralytics' RT-DETR-L and X). Size 640 only.
+
    - GitHub: `lyuwenyu/RT-DETR <https://github.com/lyuwenyu/RT-DETR/tree/main/rtdetr_pytorch>`_
 
-9. **RT-DETRv2**
-   
+9. **RT-DETRv2** (``RTDETRv2``): ``rtdetrv2_r18``, ``rtdetrv2_r34``, ``rtdetrv2_r50m``,
+   ``rtdetrv2_r50``, ``rtdetrv2_r101``. Size 640 only.
+
    - GitHub: `lyuwenyu/RT-DETR <https://github.com/lyuwenyu/RT-DETR/tree/main/rtdetrv2_pytorch>`_
 
-10. **RT-DETRv3**
-    
+10. **RT-DETRv3** (``RTDETRv3``): ``rtdetrv3_r18``, ``rtdetrv3_r34``, ``rtdetrv3_r50``.
+    Size 640 only.
+
     - GitHub: `clxia12/RT-DETRv3 <https://github.com/clxia12/RT-DETRv3>`_
 
-11. **RT-DETRv4**
+11. **RT-DETRv4** (``RTDETRv4``): ``rtdetrv4_s``, ``rtdetrv4_m``, ``rtdetrv4_l``,
+    ``rtdetrv4_x``. Size 640 only.
 
     - GitHub: `RT-DETRs/RT-DETRv4 <https://github.com/RT-DETRs/RT-DETRv4>`_
 
-12. **D-FINE**
+12. **D-FINE** (``DFINE``): ``dfine_n``, ``dfine_s``, ``dfine_m``, ``dfine_l``, ``dfine_x``.
+    Size 640 only.
 
     - GitHub: `Peterande/D-FINE <https://github.com/Peterande/D-FINE>`_
     - Input: stretched resize, scaled to 0-1, no mean/std (the default)
 
-13. **DEIM**
+13. **DEIM** (``DEIM``): ``deim_dfine_{n,s,m,l,x}`` and ``deim_rtdetrv2_{r18,r34,r50m,r50,r101}``.
+    Size 640 only.
 
     - GitHub: `Intellindust-AI-Lab/DEIM <https://github.com/Intellindust-AI-Lab/DEIM>`_
     - Input: stretched resize, scaled to 0-1, no mean/std (the default)
 
-14. **DEIMv2**
+14. **DEIMv2** (``DEIMv2``): ``deimv2_atto`` (320), ``deimv2_femto`` (416), ``deimv2_pico``,
+    ``deimv2_n``, ``deimv2_s``, ``deimv2_m``, ``deimv2_l``, ``deimv2_x`` (640). Each model
+    accepts only its own size.
 
     - GitHub: `Intellindust-AI-Lab/DEIMv2 <https://github.com/Intellindust-AI-Lab/DEIMv2>`_
     - Input: stretched resize, scaled to 0-1. The DINOv3 sizes (s, m, l, x) then apply ImageNet
       mean/std (the default); the HGNetv2 sizes (atto, femto, pico, n) do not, so pass
       ``mean=None, std=None`` for them
 
-15. **RF-DETR**
-    
+15. **RF-DETR** (``RFDETR``): ``rfdetr_n`` (384), ``rfdetr_s`` (512), ``rfdetr_m`` (576),
+    ``rfdetr_l`` (704); ``n``, ``s`` and ``l`` accept only their own size, sizes must be
+    divisible by 32
+
     - GitHub: `roboflow/rf-detr <https://github.com/roboflow/rf-detr>`_
     - Sizes: Nano, Small, Medium, Large
 
 Depth Estimation
 ----------------
 
-1. **Depth-Anything-V1**
+All Depth Anything wrappers default to 518x518.
+
+1. **Depth-Anything-V1** (``DepthAnythingV1``)
 
    - GitHub: `LiheYoung/Depth-Anything <https://github.com/LiheYoung/Depth-Anything>`_
 
-2. **Depth-Anything-V2**
+2. **Depth-Anything-V2** (``DepthAnythingV2``)
 
    - GitHub: `DepthAnything/Depth-Anything-V2 <https://github.com/DepthAnything/Depth-Anything-V2>`_
    - Metric models (``DepthAnythingV2Metric``): the indoor (Hypersim, up to 20 m) and outdoor
@@ -113,7 +178,7 @@ Depth Estimation
      depth in metres, so the wrapper returns the maps as is (``normalize=False``); the maps
      have the engine's input size, resize them to the image for per-pixel metres.
 
-3. **Depth-Anything-V3**
+3. **Depth-Anything-V3** (``DepthAnythingV3``)
 
    - GitHub: `ByteDance-Seed/depth-anything-3 <https://github.com/ByteDance-Seed/depth-anything-3>`_
    - ``small``, ``base`` and ``large`` are the any-view main series (``large`` is the
@@ -123,7 +188,7 @@ Depth Estimation
      ``metric_depth = focal * output / 300`` with ``focal`` in pixels. Pass
      ``normalize=False`` to ``DepthAnythingV3`` to get the raw output for that.
 
-4. **Depth Pro 2**
+4. **Depth Pro 2** (``DepthPro2``)
 
    - GitHub: `apple-aiml-research/ml-depth-pro-2 <https://github.com/apple-aiml-research/ml-depth-pro-2>`_
    - ``DepthPro2``, sizes ``small``, ``base``, ``large`` and ``huge`` (upstream's S, B, L
@@ -141,7 +206,7 @@ Depth Estimation
      the camera's aspect ratio: a squashed image also changes the estimated focal length.
    - The weights are for non-commercial research use only, see the license table.
 
-5. **Depth Pro**
+5. **Depth Pro** (``DepthPro``)
 
    - GitHub: `apple/ml-depth-pro <https://github.com/apple/ml-depth-pro>`_
    - ``DepthPro``, one model (``depth_pro``): DINOv2 ViT-L encoders over a pyramid of
@@ -261,8 +326,14 @@ Image Restoration / Super-Resolution
 Classification
 --------------
 
-1. **Torchvision Classifiers**
+1. **Torchvision Classifiers** (``AlexNet``, ``ConvNeXt``, ``DenseNet``, ``EfficientNet``,
+   ``EfficientNetV2``, ``GoogLeNet``, ``Inception``, ``MaxViT``, ``MNASNet``, ``MobileNetV2``,
+   ``MobileNetV3``, ``RegNet``, ``ResNet``, ``ResNeXt``, ``ShuffleNetV2``, ``SqueezeNet``,
+   ``SwinTransformer``, ``SwinTransformerV2``, ``VGG``, ``ViT``, ``WideResNet``)
 
+   - Default size 224 (299 for ``Inception``)
+   - Model names are torchvision's, e.g. ``resnet18``, ``vit_b_16``, ``efficientnet_v2_s``,
+     ``regnet_y_400mf``; the full set is in ``download/configs/torchvision_classifier.json``
    - See: `PyTorch Vision Classification Models <https://docs.pytorch.org/vision/main/models.html#classification>`_
 
 2. **DeiT** (``DeiT``) - ImageNet-1k classifiers, exported through timm
@@ -302,7 +373,7 @@ Classification
    384 models 448) with ``crop_pct=1.0`` (0.95 for ``conv_small``): download at that
    ``imgsz`` and pass that ``crop_pct``. timm resizes bicubic, trtutils bilinear.
 
-5. **Ultralytics YOLO** - YOLOv8, YOLOv11, and YOLOv26 classification heads
+5. **Ultralytics YOLO** (``YOLOv8Cls``, ``YOLOv11Cls``, ``YOLOv26Cls``) - classification heads, default size 224
 
    - YOLOv8: ``yolov8n-cls``, ``yolov8s-cls``, ``yolov8m-cls``, ``yolov8l-cls``, ``yolov8x-cls``
    - YOLOv11: ``yolov11n-cls``, ``yolov11s-cls``, ``yolov11m-cls``, ``yolov11l-cls``, ``yolov11x-cls``
@@ -313,7 +384,7 @@ Classification
 Instance Segmentation
 ----------------------
 
-1. **Ultralytics YOLO** - YOLOv8, YOLOv9, YOLOv11, and YOLOv26 segmentation heads
+1. **Ultralytics YOLO** (``YOLOv8Seg``, ``YOLOv9Seg``, ``YOLOv11Seg``, ``YOLOv26Seg``) - segmentation heads, default size 640
 
    - YOLOv8: ``yolov8n-seg``, ``yolov8s-seg``, ``yolov8m-seg``, ``yolov8l-seg``, ``yolov8x-seg``
    - YOLOv9: ``yolov9c-seg``, ``yolov9e-seg`` (the only sizes Ultralytics publishes)
@@ -322,7 +393,7 @@ Instance Segmentation
    - GitHub: `ultralytics/ultralytics <https://github.com/ultralytics/ultralytics>`_
    - AGPL-3.0 and commercial licensed, be aware of license restrictions
 
-2. **YOLOv12-seg** - the YOLOv12 authors' segmentation models (Ultralytics publishes none)
+2. **YOLOv12-seg** (``YOLOv12Seg``) - the YOLOv12 authors' segmentation models (Ultralytics publishes none)
 
    - ``yolov12n-seg``, ``yolov12s-seg``, ``yolov12m-seg``, ``yolov12l-seg``, ``yolov12x-seg``
    - GitHub: `sunsmarterjie/yolov12 <https://github.com/sunsmarterjie/yolov12/tree/Seg>`_
@@ -378,7 +449,7 @@ per detected object, use the instance segmentation models above
 Pose Estimation
 ----------------
 
-1. **Ultralytics YOLO** - YOLOv8, YOLOv11, and YOLOv26 pose heads
+1. **Ultralytics YOLO** (``YOLOv8Pose``, ``YOLOv11Pose``, ``YOLOv26Pose``) - pose heads, default size 640
 
    - YOLOv8: ``yolov8n-pose``, ``yolov8s-pose``, ``yolov8m-pose``, ``yolov8l-pose``, ``yolov8x-pose``
    - YOLOv11: ``yolov11n-pose``, ``yolov11s-pose``, ``yolov11m-pose``, ``yolov11l-pose``, ``yolov11x-pose``
@@ -425,7 +496,7 @@ face score.
 Oriented Bounding Boxes
 -------------------------
 
-1. **Ultralytics YOLO** - YOLOv8, YOLOv11, and YOLOv26 OBB heads
+1. **Ultralytics YOLO** (``YOLOv8OBB``, ``YOLOv11OBB``, ``YOLOv26OBB``) - OBB heads, default size 1024
 
    - YOLOv8: ``yolov8n-obb``, ``yolov8s-obb``, ``yolov8m-obb``, ``yolov8l-obb``, ``yolov8x-obb``
    - YOLOv11: ``yolov11n-obb``, ``yolov11s-obb``, ``yolov11m-obb``, ``yolov11l-obb``, ``yolov11x-obb``
@@ -485,11 +556,11 @@ the classes means exporting the ONNX again and rebuilding the engine. Text promp
 Hand-Object Interaction
 ------------------------
 
-1. **HOI-DETR**
+1. **HOI-DETR** (``HOIDETR``) - ``hoi_detr_vitl``, default size 640 (divisible by 32)
 
    - GitHub: `AhmadDarKhalil/HOI-DETR <https://github.com/AhmadDarKhalil/HOI-DETR>`_
 
-2. **Hands23**
+2. **Hands23** (``Hands23``) - ``hands23_x101``, default size 800 (divisible by 32)
 
    - GitHub: `EvaCheng-cty/hands23_detector <https://github.com/EvaCheng-cty/hands23_detector>`_
    - Downloads drop the ``NonZero`` ops automatically (about 5-9% faster ``end2end``); re-download
@@ -542,19 +613,20 @@ Promptable Segmentation
 Model Download Support
 ----------------------
 
-The following models can be automatically downloaded and converted to ONNX format using the :ref:`download CLI command <cli>`:
+The following models can be automatically downloaded and converted to ONNX format using the
+:ref:`download CLI command <cli>` or the ``download()`` classmethod of the wrapper above:
 
 YOLO Models
 ~~~~~~~~~~~
 
 - **YOLOv3**: ``yolov3tu``, ``yolov3u``, ``yolov3sppu`` (via Ultralytics)
 - **YOLOv5**: ``yolov5nu``, ``yolov5su``, ``yolov5mu``, ``yolov5lu``, ``yolov5xu`` and the ``6u`` variants (via Ultralytics)
-- **YOLOv7**: All variants with pretrained weights
+- **YOLOv7**: ``yolov7t``, ``yolov7m``, ``yolov7x``, ``yolov7w6``, ``yolov7e6``, ``yolov7d6``, ``yolov7e6e``
 - **YOLOv8**: ``yolov8n``, ``yolov8s``, ``yolov8m``, ``yolov8l``, ``yolov8x`` (via Ultralytics)
-- **YOLOv9**: All variants with pretrained weights
-- **YOLOv10**: All variants with pretrained weights
+- **YOLOv9**: ``yolov9t``, ``yolov9s``, ``yolov9m``, ``yolov9c``, ``yolov9e`` and the ``u`` variants of each (via Ultralytics)
+- **YOLOv10**: ``yolov10n``, ``yolov10s``, ``yolov10m``, ``yolov10b``, ``yolov10l``, ``yolov10x`` and the ``u`` variants of each except ``b``
 - **YOLOv11**: ``yolov11n``, ``yolov11s``, ``yolov11m``, ``yolov11l``, ``yolov11x`` (via Ultralytics)
-- **YOLOv12**: All variants with pretrained weights
+- **YOLOv12**: ``yolov12n``, ``yolov12s``, ``yolov12m``, ``yolov12l``, ``yolov12x`` and the ``u`` variants of each
 - **YOLOv13**: ``yolov13n``, ``yolov13s``, ``yolov13l``, ``yolov13x``
 - **YOLOv26**: ``yolov26n``, ``yolov26s``, ``yolov26m``, ``yolov26l``, ``yolov26x`` (via Ultralytics)
 - **YOLOX**: ``yoloxn``, ``yoloxt``, ``yoloxs``, ``yoloxm``, ``yoloxl``, ``yoloxx``, ``yolox_darknet``
@@ -562,16 +634,35 @@ YOLO Models
 DETR Models
 ~~~~~~~~~~~
 
-- **RT-DETRv1**: Multiple configurations available
-- **RT-DETRv2**: Multiple configurations available
-- **RT-DETRv3**: Multiple configurations available
+- **RT-DETRv1**: ``rtdetrv1_r18``, ``rtdetrv1_r34``, ``rtdetrv1_r50m``, ``rtdetrv1_r50``, ``rtdetrv1_r101``, ``rtdetrv1_lu``, ``rtdetrv1_xu``
+- **RT-DETRv2**: ``rtdetrv2_r18``, ``rtdetrv2_r34``, ``rtdetrv2_r50m``, ``rtdetrv2_r50``, ``rtdetrv2_r101``
+- **RT-DETRv3**: ``rtdetrv3_r18``, ``rtdetrv3_r34``, ``rtdetrv3_r50``
 - **RT-DETRv4**: ``rtdetrv4_s``, ``rtdetrv4_m``, ``rtdetrv4_l``, ``rtdetrv4_x``
-- **D-FINE**: Multiple configurations available
-- **DEIM**: Multiple configurations available
+- **D-FINE**: ``dfine_n``, ``dfine_s``, ``dfine_m``, ``dfine_l``, ``dfine_x``
+- **DEIM**: ``deim_dfine_n``, ``deim_dfine_s``, ``deim_dfine_m``, ``deim_dfine_l``, ``deim_dfine_x``, ``deim_rtdetrv2_r18``, ``deim_rtdetrv2_r34``, ``deim_rtdetrv2_r50m``, ``deim_rtdetrv2_r50``, ``deim_rtdetrv2_r101``
 - **DEIMv2**: ``deimv2_atto``, ``deimv2_femto``, ``deimv2_pico``, ``deimv2_n``, ``deimv2_s``, ``deimv2_m``, ``deimv2_l``, ``deimv2_x``
 - **RF-DETR**: ``rfdetr_n``, ``rfdetr_s``, ``rfdetr_m``, ``rfdetr_l``. The XL and 2XL sizes
   are not offered: their weights are under Roboflow's Platform Model License 1.0, which
   requires an active Roboflow platform plan
+
+Classification Models
+~~~~~~~~~~~~~~~~~~~~~
+
+- **Torchvision classifiers**: torchvision's model names, e.g. ``alexnet``, ``resnet18``,
+  ``resnet50``, ``vit_b_16``, ``convnext_tiny``, ``efficientnet_b0``, ``mobilenet_v3_large``,
+  ``swin_t``, ``vgg16``, ``wide_resnet50_2``; the full list is in
+  ``download/configs/torchvision_classifier.json``
+- **DeiT**: ``deit_tiny``, ``deit_small``, ``deit_base``, ``deit_base_hr`` and the
+  ``_distilled`` versions of each (via timm; default size 224, 384 for ``_hr``)
+- **DeiT III**: ``deit3_small``, ``deit3_medium``, ``deit3_base``, ``deit3_large``,
+  ``deit3_huge``, ``deit3_small_hr``, ``deit3_base_hr``, ``deit3_large_hr`` and the
+  ``_in22k`` version of each (via timm; default size 224, 384 for ``_hr``)
+- **MobileNetV4**: ``mobilenetv4_conv_small``, ``mobilenetv4_conv_medium``,
+  ``mobilenetv4_conv_large``, ``mobilenetv4_hybrid_medium``, ``mobilenetv4_hybrid_large``
+  (via timm; default sizes 224, 256, 384, 256, 384)
+- **YOLOv8-cls**: ``yolov8n-cls``, ``yolov8s-cls``, ``yolov8m-cls``, ``yolov8l-cls``, ``yolov8x-cls`` (via Ultralytics)
+- **YOLOv11-cls**: ``yolov11n-cls``, ``yolov11s-cls``, ``yolov11m-cls``, ``yolov11l-cls``, ``yolov11x-cls`` (via Ultralytics)
+- **YOLOv26-cls**: ``yolov26n-cls``, ``yolov26s-cls``, ``yolov26m-cls``, ``yolov26l-cls``, ``yolov26x-cls`` (via Ultralytics)
 
 Depth Estimation Models
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -609,6 +700,7 @@ Person Re-Identification Models
   ``fastreid_sbs_r101_ibn_market1501``, and the same seven with ``_msmt17`` (FastReID v0.1.1
   model zoo; default size 256x128 for BoT / AGW and 384x128 for SBS as ``(height, width)``;
   batch-dynamic by default)
+
 Image Restoration Models
 ~~~~~~~~~~~~~~~~~~~~~~~~
 

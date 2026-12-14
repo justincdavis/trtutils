@@ -108,7 +108,11 @@ class KernelArgs(np.ndarray):
 
 
 class Kernel:
-    """Holds kernel coda and PTX for execution."""
+    """
+    Compile a CUDA kernel from a source file with NVRTC and launch it.
+
+    Sibling headers of the kernel file resolve with ``#include "name.cuh"``.
+    """
 
     def __init__(
         self: Self,
@@ -127,9 +131,14 @@ class Kernel:
         name : str
             The name of the kernel to compile.
         verbose : bool, optional
-            Whether or not to output additional information
-            to stdout. If not provided, will default to overall
-            engines verbose setting.
+            Whether or not to log additional information. By default None.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the kernel file does not exist.
+        RuntimeError
+            If the kernel fails to compile or load.
 
         """
         if FLAGS.NVTX_ENABLED:
@@ -235,9 +244,7 @@ class Kernel:
             This array should be 1D containing int64 pointers to a NumPy
             array containing each individual argument.
         verbose : bool, optional
-            Whether or not to output additional information
-            to stdout. If not provided, will default to overall
-            engines verbose setting.
+            Whether or not to log additional information. By default None.
 
         """
         if FLAGS.NVTX_ENABLED:
@@ -270,7 +277,7 @@ def launch_kernel(
 
     Parameters
     ----------
-    kernel: cuda.CUKernel
+    kernel: cuda.CUkernel
         The CUDA kernel as compiled by NVRTC using the compile_kernel function.
     num_blocks: tuple[int, int, int]
         The number of blocks to use for the kernel call.
@@ -310,13 +317,13 @@ def create_kernel_args(
 
     Adapted from the workflow present in:
     https://nvidia.github.io/cuda-python/overview.html#cuda-python-workflow
-    This MUST be called for each kernel call. If the args are not
-    regenerated the CUDA runtime will crash.
+    Integers become uint64 (int64 if negative) and floats become float32; pass a
+    pre-formed np.ndarray for any other type.
 
-    The intermediate argument buffers MUST be saved as variable to ensure
-    the garbage collector does not delete them before use. The Kernel wrapper
-    class handles this and is the recomended way to interact with kernels
-    inside of trtutils.
+    The intermediate argument buffers MUST be kept alive for as long as the
+    pointer array is used by a launch, or the kernel reads freed memory.
+    :meth:`Kernel.create_args` returns a :class:`KernelArgs` that handles this and is
+    the recommended way to interact with kernels inside of trtutils.
 
     Parameters
     ----------
@@ -329,6 +336,7 @@ def create_kernel_args(
         with specific type.
     verbose : bool, optional
         Whether or not to output additional information about the passed args.
+        By default False.
 
     Returns
     -------
@@ -338,7 +346,7 @@ def create_kernel_args(
     Raises
     ------
     TypeError
-        If the type of an argument is not integer or float
+        If the type of an argument is not integer, float, or np.ndarray
 
     """
     # verbose output

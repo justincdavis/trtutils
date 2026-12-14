@@ -86,6 +86,7 @@ class Segmenter(ImageModel, SegmenterInterface):
         resize_method : str
             The type of resize algorithm to use.
             The options are ['letterbox', 'linear', 'center_crop'], default is 'letterbox'.
+            'pad' is rejected, as masks cannot be mapped back from it.
         conf_thres : float, optional
             The confidence threshold above which to keep results.
             By default 0.1
@@ -127,6 +128,10 @@ class Segmenter(ImageModel, SegmenterInterface):
             By default None, which means the default host allocation will be used.
         cuda_graph : bool, optional
             Whether or not to enable CUDA graph capture for optimized execution.
+            When enabled, the engine records a CUDA graph for each input
+            configuration (batch size, resolution, input buffers) once it
+            repeats and replays it afterwards, for run() and end2end() alike.
+            Preprocessing and postprocessing run outside the graphs.
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
             Where to postprocess, 'cpu' or 'cuda'. 'cuda' decodes the engine outputs
@@ -251,7 +256,8 @@ class Segmenter(ImageModel, SegmenterInterface):
         -------
         list[list[np.ndarray]]
             The postprocessed outputs per image, each containing
-            [bboxes, scores, class_ids, masks].
+            [bboxes (N, 4), scores (N,), class_ids (N,), masks (N, H, W)], with masks
+            as uint8 at the original image resolution.
 
         """
         if FLAGS.NVTX_ENABLED:

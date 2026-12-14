@@ -29,12 +29,19 @@ TRTUtils provides a command-line interface with several subcommands for working 
 Global Options
 --------------
 
-These options are available for most commands:
+These options are available on every command, and may also be given before the subcommand:
 
-* ``--dla_core``: DLA core to assign DLA layers of the engine to (default: None)
-* ``--log_level``: Set the log level (choices: DEBUG, INFO, WARNING, ERROR, CRITICAL; default: INFO)
+* ``--log_level``: Set the log level (choices: DEBUG, INFO, WARNING, ERROR, CRITICAL, upper or lower case; default: INFO)
 * ``--verbose``: Enable verbose output
 * ``--nvtx``: Enable NVTX markers for profiling with Nsight Systems
+
+``--dla_core`` (DLA core to assign DLA layers of the engine to, default: None) is accepted by
+``benchmark``, ``build``, ``build_yolo``, ``build_dla``, ``classify``, ``detect``, and ``profile``,
+and by the ``research axonn`` and ``research haxconn`` commands that build or run engines.
+``build_dla`` and ``research axonn build`` use core 0 when it is not given.
+
+Only ``trtexec`` forwards unrecognized arguments (to the trtexec binary); any other command
+rejects unknown arguments.
 
 Commands
 --------
@@ -64,6 +71,7 @@ Options
 * ``--tegra_interval``: Milliseconds between each tegrastats sampling for Jetson benchmarking (default: 5)
 * ``--warmup_iterations, -wi``: Number of warmup iterations, always run before measuring (default: 10)
 * ``--cuda_graph``: Enable CUDA graph capture for the engine (off by default)
+* ``--dla_core``: DLA core to run the engine on (default: None)
 
 Output
 ^^^^^^
@@ -112,7 +120,8 @@ Options
 
 **Build Configuration:**
 
-* ``--device, -d``: Device to use for the engine (choices: gpu, dla; default: gpu)
+* ``--dla_core``: DLA core for DLA layers (default: None)
+* ``--device, -d``: Device to use for the engine (choices: gpu, dla, GPU, DLA; default: gpu)
 * ``--workspace, -w``: Workspace size in GB (default: 4.0)
 * ``--optimization_level``: TensorRT builder optimization level (0-5). Default is 3.
 * ``--shape, -s``: Fix input binding shapes. Format: NAME:dim1,dim2[,dim3...]. Can be specified multiple times for multiple inputs
@@ -124,7 +133,7 @@ Options
 
 **Caching and Optimization:**
 
-* ``--timing_cache, -tc``: Path to store timing cache data
+* ``--timing_cache, -tc``: Path to store timing cache data, or ``global`` to use the global timing cache in the trtutils cache directory
 * ``--calibration_cache, -cc``: Path to store calibration cache data
 * ``--cache``: Cache the engine in the trtutils engine cache
 * ``--prefer_precision_constraints``: Prefer precision constraints
@@ -235,6 +244,7 @@ Options
 
 **DLA Configuration:**
 
+* ``--dla_core``: DLA core to build for (default: 0)
 * ``--max_chunks``: Maximum number of DLA chunks to assign (default: 1)
 * ``--min_layers``: Minimum number of layers in a chunk to be assigned to DLA (default: 20)
 * ``--fp8``: Enable FP8 precision for GPU layers. Requires compute capability 8.9 or newer
@@ -339,6 +349,7 @@ Options
 
 **Display:**
 
+* ``--dla_core``: DLA core to run the engine on (default: None)
 * ``--show``: Show the classification results (opens display window)
 
 Output
@@ -418,6 +429,7 @@ Options
 
 **Display:**
 
+* ``--dla_core``: DLA core to run the engine on (default: None)
 * ``--show``: Show the detections (opens display window)
 
 Output
@@ -478,7 +490,7 @@ Options
   models, YOLOv10/12/13, and torchvision classifiers; other families raise an error
 * ``--dynamic``: Export with a symbolic batch dimension so one ONNX builds engines for a
   range of batch sizes (Ultralytics and YOLOv10/12/13 also leave height and width
-  symbolic). Cannot be combined with ``--batch``. Torchvision classifiers export
+  symbolic). Cannot be combined with ``--batch``. Torchvision classifiers and DINOv3 export
   dynamic by default
 * ``--simplify``: Simplify the exported ONNX. With no arguments, runs polygraphy then
   onnxslim. Name tools and order explicitly, for example
@@ -569,10 +581,13 @@ Options
 
 * ``--engine, -e``: Path to the engine file (required)
 * ``--output, -o``: Path to save the JSON profiling results (required)
-* ``--iterations, -i``: Number of profiling iterations (default: 100)
+* ``--iterations, -i``: Number of profiling iterations (default: 100, or 10000 with ``--jetson``)
+* ``--warmup``: Perform warmup iterations before profiling
+* ``--warmup_iterations, -wi``: Number of warmup iterations (default: 10)
 * ``--save_raw``: Include raw timing values in the JSON output
 * ``--jetson``: Measure per-layer power and energy, defaults to 10000 iterations
 * ``--tegra_interval``: Milliseconds between tegrastats samples, Jetson only (default: 5)
+* ``--dla_core``: DLA core to run the engine on (default: None)
 
 Quantize
 ~~~~~~~~
@@ -643,12 +658,42 @@ Research
 
 Research paper implementations from :mod:`trtutils.research`. The subcommand is
 only registered when research modules are available, and each module provides
-its own subcommands.
+its own subcommands (``axonn``, ``drift``, ``haxconn``, ``shift``).
 
 .. code-block:: console
 
     # list the available research modules
     python3 -m trtutils research
+
+AxoNN
+^^^^^
+
+:mod:`trtutils.research.axonn` builds an energy-aware GPU/DLA engine: it fixes dynamic
+dimensions in the ONNX, profiles per-layer latency and energy on GPU and DLA, and solves for
+an energy-optimal GPU/DLA schedule. ``axonn build`` accepts the ``build`` command's common
+options (``--onnx``, ``--output``, ``--timing_cache``, ``--calibration_cache``, ``--workspace``,
+``--optimization_level``, ``--shape``, ``--prefer_precision_constraints``,
+``--reject_empty_algorithms``, ``--ignore_timing_mismatch``, ``--cache``), the calibration
+options, and ``--dla_core`` (default: 0). Without ``--calibration_dir``, synthetic calibration
+batches are used.
+
+.. code-block:: console
+
+    python3 -m trtutils research axonn build \
+        --onnx model.onnx --output model.engine --dla_core 0 \
+        --energy_ratio 0.8 --max_transitions 1
+
+``build`` options:
+
+* ``--energy_target``: Energy consumption target in millijoules per inference; overrides
+  ``--energy_ratio`` (default: None)
+* ``--energy_ratio``: Fraction of the GPU-only baseline energy used as the target, 0.0-1.0;
+  lower values push more layers to the DLA (default: 0.8)
+* ``--max_transitions``: Maximum GPU/DLA transitions (default: 1)
+* ``--profile_iterations``: Profiling iterations (default: 1000)
+* ``--warmup_iterations``: Warmup iterations (default: 50)
+* ``--num_batches``: Synthetic calibration batches, used when no ``--calibration_dir`` is
+  given (default: 10)
 
 SHIFT
 ^^^^^
@@ -878,10 +923,13 @@ Parent Parser Organization
 
 The CLI is organized using parent parsers to avoid duplication:
 
-* **global_parser**: Common options like ``--dla_core``, ``--log_level``, ``--verbose``
-* **build_common_parser**: Build-related options like ``--timing_cache``, ``--workspace``, optimization flags
+* **general_parser**: ``--log_level``, ``--verbose``, ``--nvtx`` (every command)
+* **dla_parser**: ``--dla_core``
+* **build_common_parser**: ``--onnx``, ``--output``, ``--timing_cache``, ``--workspace``, optimization flags
+* **build_device_parser**: ``--device``, ``--gpu_fallback``, ``--fp16``, ``--fp8``, ``--int8``, ``--strongly_typed`` (``build`` and ``build_yolo``)
 * **calibration_parser**: Calibration options for INT8 quantization
-* **warmup_parser**: Warmup-related options like ``--warmup``, ``--warmup_iterations``
-* **memory_parser**: Memory management options like ``--pagelocked_mem``, ``--unified_mem``, ``--no_warn``
+* **warmup_parser**: ``--warmup``; a separate parser provides ``--warmup_iterations``
+* **memory_parser**: Memory management options ``--pagelocked_mem``, ``--unified_mem``, ``--no_warn``
+* **cpu_resize_parser** and **antialias_parser**: ``--cpu_resize`` / ``--no_cpu_resize`` and ``--antialias`` (``detect`` and ``classify``)
 
 This organization ensures consistency across commands and reduces code duplication while maintaining comprehensive parameter coverage.

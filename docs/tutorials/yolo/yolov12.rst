@@ -27,7 +27,19 @@ YOLOv12 models can be automatically downloaded and converted to ONNX format usin
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, build a TensorRT engine:
+The model class builds the engine with the hooks its family needs, including the NMS:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv12
+
+    YOLOv12.build("yolov12n.onnx", "yolov12n.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    YOLOv12.build("yolov12n.onnx", "yolov12n_sst.engine", embed_sst=True)
+
+To build with the CLI instead:
 
 .. code-block:: bash
 
@@ -41,7 +53,7 @@ Once you have the ONNX weights, build a TensorRT engine:
         --conf_threshold 0.25 \
         --top_k 100
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

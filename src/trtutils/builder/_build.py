@@ -261,18 +261,37 @@ def build_engine(  # noqa: C901, PLR0912, PLR0915
     ValueError
         If ``calibration_algorithm`` is not "entropy" or "minmax", or is "minmax"
         for a network with DLA layers.
+    ValueError
+        If ``timing_cache`` or ``default_device`` has an invalid value, or
+        ``optimization_level`` is not between 0 and 5.
+    ValueError
+        If ``strongly_typed`` is combined with ``fp16``/``fp8``/``int8``,
+        ``calibration_cache``, ``data_batcher`` or ``layer_precision``, or
+        INT8 and FP8 are both requested on Blackwell without ``strongly_typed``.
+    ValueError
+        If a name in ``input_tensor_formats`` or ``output_tensor_formats`` is
+        not a network input or output.
+    ValueError
+        If a shape in ``shapes`` is a (min, opt, max) triple with mismatched
+        ranks or not ordered min <= opt <= max.
+    TypeError
+        If a shape in ``shapes`` is not a sequence of integers.
     RuntimeError
         If the ONNX model cannot be parsed. The message lists the TensorRT
         ONNX parser errors.
     RuntimeError
         If the TensorRT engines fails to build
+    RuntimeError
+        On TensorRT 11, which has no weakly-typed networks, if ``fp16``, ``fp8``,
+        ``prefer_precision_constraints``, ``reject_empty_algorithms`` or
+        ``layer_precision`` is used without ``strongly_typed``.
     ValueError
         If layer is manually assigned to DLA and DLA is not supported
         and gpu_fallback is False
     ValueError
         If a calibration batch does not have one array per network input, or
-        an array has fewer values than its input. Any other error raised while reading calibration batches is raised
-        after the build as well.
+        an array has fewer values than its input. Any other error raised while
+        reading calibration batches is raised after the build as well.
     ValueError
         If a tensor-format dtype differs from the network's on a strongly typed
         network (``strongly_typed=True``, or any network on TensorRT 11).

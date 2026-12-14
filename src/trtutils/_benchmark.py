@@ -22,7 +22,35 @@ if TYPE_CHECKING:
 
 @dataclass
 class Metric:
-    """A dataclass to store the results of a benchmark."""
+    """
+    Summary statistics of a series of benchmark samples.
+
+    All statistics except ``raw`` are computed from ``raw`` on construction.
+
+    Attributes
+    ----------
+    raw : list[float | int]
+        The raw samples. Must not be empty.
+    mean : float | int
+        The mean of the samples.
+    median : float | int
+        The median of the samples.
+    min : float | int
+        The smallest sample.
+    max : float | int
+        The largest sample.
+    std : float
+        The sample standard deviation, 0.0 with a single sample.
+    ci95 : float
+        The half-width of the 95% confidence interval of the mean (normal
+        approximation), 0.0 with a single sample.
+
+    Raises
+    ------
+    ValueError
+        If raw is empty.
+
+    """
 
     raw: list[float | int]
     mean: float | int = -1.0
@@ -61,7 +89,15 @@ class Metric:
 
 @dataclass
 class BenchmarkResult:
-    """A dataclass to store the results of a benchmark."""
+    """
+    A dataclass to store the results of a benchmark.
+
+    Attributes
+    ----------
+    latency : Metric
+        The per-execution latency statistics, in seconds.
+
+    """
 
     latency: Metric
 
@@ -116,7 +152,7 @@ def benchmark_engine(
         Default is False. Only applies when constructing a new engine from
         a path; ignored when an existing TRTEngine instance is passed in.
     verbose : bool, optional
-        Whether ot not to output additional information to stdout.
+        Whether or not to output additional information to stdout.
         Default None/False.
 
     Returns
@@ -196,7 +232,7 @@ def benchmark_engines(
     verbose: bool | None = None,
 ) -> list[BenchmarkResult]:
     """
-    Benchmark a TensorRT engine.
+    Benchmark TensorRT engines, one by one or in parallel.
 
     Parameters
     ----------
@@ -220,14 +256,15 @@ def benchmark_engines(
         Will execute the engines in lockstep.
         If None, will benchmark each engine individually.
     verbose : bool, optional
-        Whether ot not to output additional information to stdout.
+        Whether or not to output additional information to stdout.
         Default None/False.
 
     Returns
     -------
     list[BenchmarkResult]
         A list of dataclasses containing the results of the benchmark.
-        If parallel was True, will only contain one item.
+        If parallel was True, will only contain one item: the latency of each
+        lockstep step across all engines.
 
     Raises
     ------

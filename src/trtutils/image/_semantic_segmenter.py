@@ -93,7 +93,8 @@ class SemanticSegmenter(ImageModel, SemanticSegmenterInterface):
             The options are ['letterbox', 'linear', 'center_crop'], default is 'letterbox',
             which keeps the aspect ratio. The class maps are mapped back to the full
             original image; with 'center_crop' the cropped-away border takes the
-            nearest predicted class.
+            nearest predicted class. 'pad' is rejected, as the class maps cannot be
+            mapped back from it.
         mean : tuple[float, float, float] | None, optional
             The mean values to use for the imagenet normalization.
             By default, (0.485, 0.456, 0.406) (ImageNet mean).

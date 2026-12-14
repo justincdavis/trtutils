@@ -20,6 +20,23 @@ if TYPE_CHECKING:
 
 
 class TRTDetectionModel(DetectionModel):
+    """
+    A SAHI DetectionModel backed by a trtutils Detector.
+
+    ``model_path`` must point to a serialized TensorRT engine. :meth:`load_model`
+    creates a :class:`~trtutils.image.Detector` with warmup, and inference runs its
+    ``end2end`` on the image. Detections below ``confidence_threshold`` are dropped,
+    and masks are not supported (``has_mask`` is False). Category names are the
+    class ids as strings.
+
+    Raises
+    ------
+    ValueError
+        From :meth:`load_model` if ``model_path`` is not set.
+    RuntimeError
+        From :meth:`perform_inference` if the model has not been loaded.
+    """
+
     def check_dependencies(self: Self, packages: list[str] | None = None) -> None:
         pass
 

@@ -25,6 +25,9 @@ submodule. All utilties included are:
 
 6. Binding abstraction for managed memory
 
+7. :py:class:`~trtutils.Buffer`, the typed host or device allocation that
+   :py:class:`~trtutils.TRTEngine` takes as input (see :ref:`tutorials_basic`)
+
 
 Bindings
 ^^^^^^^^
@@ -45,7 +48,7 @@ Example of binding allocation with create_binding:
     from trtutils.core import create_binding
 
     # float16 image
-    arr = np.random.default_rng().integers(0, 255, (480, 640, 3), dtype=np.float16)
+    arr = np.random.default_rng().random((480, 640, 3)).astype(np.float16)
 
     # get a binding to represent the array
     binding = create_binding(arr)

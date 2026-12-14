@@ -28,7 +28,19 @@ YOLOv7 models can be automatically downloaded and converted to ONNX format using
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
+The model class builds the engine for you:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv7
+
+    YOLOv7.build("yolov7m.onnx", "yolov7m.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    YOLOv7.build("yolov7m.onnx", "yolov7m_sst.engine", embed_sst=True)
+
+To build with the CLI instead:
 
 .. code-block:: bash
 
@@ -39,7 +51,7 @@ Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
         --output PATH_TO_OUTPUT \
         --fp16
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

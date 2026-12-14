@@ -45,14 +45,15 @@ def create_engine(
     device : int, optional
         The CUDA device index to create the engine on. Default is None,
         which uses the current device.
-    no_warn : bool | None, optional
-        If True, suppresses warnings from TensorRT. Default is None.
+    no_warn : bool, optional
+        If True, suppresses TensorRT log messages below critical level during
+        deserialization. Default is None, which shows them.
 
     Returns
     -------
     tuple[trt.ICudaEngine, trt.IExecutionContext, trt.ILogger, cudart.cudaStream_t]
-        The deserialized engine, execution context, logger used, and stream created.
-        Logger returned is the same as the input logger if not None.
+        The deserialized engine, execution context, the trtutils logger (``trtutils.LOG``),
+        and the stream to execute on (the given stream, or a newly created one).
 
     Raises
     ------

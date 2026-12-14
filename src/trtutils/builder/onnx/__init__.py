@@ -23,7 +23,7 @@ Functions
 :func:`get_static_imgsz`
     Read the static square image size of an NCHW ONNX input.
 :func:`make_onnx_static`
-    Set any dynamic dimensions in the ONNX model to 1 (batch size).
+    Set every dynamic dimension of the ONNX model's inputs to 1.
 
 """
 

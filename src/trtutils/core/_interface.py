@@ -37,6 +37,15 @@ if TYPE_CHECKING:
 
 
 class TRTEngineInterface(ABC):
+    """
+    Abstract base class for TensorRT engines.
+
+    Loads a serialized engine, creates its execution context and CUDA stream,
+    allocates the I/O bindings, and exposes the engine's metadata (names, shapes,
+    dtypes, bindings). Subclasses such as :class:`~trtutils.TRTEngine` implement
+    execution.
+    """
+
     def __init__(
         self: Self,
         engine_path: Path | str,
@@ -74,12 +83,21 @@ class TRTEngineInterface(ABC):
         unified_mem : bool, optional
             Whether or not the system has unified memory.
             If True, use cudaHostAllocMapped to take advantage of unified memory.
-            By default None, which means the default host allocation will be used.
+            By default None, which is True on Jetson and False otherwise.
         no_warn : bool, optional
             If True, suppresses warnings from TensorRT during engine deserialization.
             Default is None, which means warnings will be shown.
         verbose : bool, optional
             Whether or not to give additional information over stdout.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the engine file is not found.
+        RuntimeError
+            If the engine cannot be deserialized or its execution context cannot be created.
+        ValueError
+            If the engine has no input or no output tensors.
 
         """
         # store path stem as name
@@ -187,7 +205,7 @@ class TRTEngineInterface(ABC):
 
     @property
     def memsize(self: Self) -> int:
-        """The size of the engine in bytes."""
+        """The device memory the engine needs to execute, in bytes."""
         return self._memsize
 
     @property
@@ -202,12 +220,12 @@ class TRTEngineInterface(ABC):
 
     @property
     def pagelocked_mem(self: Self) -> bool:
-        """Whether or not the system has pagelocked memory."""
+        """Whether the host buffers of the engine use pagelocked memory."""
         return self._pagelocked_mem
 
     @property
     def unified_mem(self: Self) -> bool:
-        """Whether or not the system has unified memory."""
+        """Whether the host buffers of the engine are mapped into device memory."""
         return self._unified_mem
 
     @cached_property

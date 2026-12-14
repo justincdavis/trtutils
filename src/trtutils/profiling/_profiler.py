@@ -67,7 +67,8 @@ class ProfilerResult:
     layers : list[LayerTiming]
         The per-layer timing statistics.
     total_time : LayerTiming
-        The total execution time statistics across all layers.
+        The total execution time statistics: per iteration, the sum of the layer
+        times, named ``"TOTAL"``.
     iterations : int
         The number of profiling iterations performed.
 
@@ -89,7 +90,9 @@ class LayerProfiler(trt.IProfiler):
     A profiler that implements TensorRT's IProfiler interface.
 
     This class collects per-layer execution times across multiple inference iterations
-    and can aggregate statistics for each layer.
+    and can aggregate statistics for each layer. Attach it to an execution context,
+    call :meth:`finalize_iteration` after each execution, then read
+    :meth:`get_statistics`.
     """
 
     def __init__(self: Self) -> None:
@@ -105,8 +108,8 @@ class LayerProfiler(trt.IProfiler):
         """
         Record the execution time for a layer.
 
-        This method is called by TensorRT once per layer after inference, only
-        if the profiler is not added to the context.
+        This method is called by TensorRT once per layer after each execution
+        while the profiler is attached to the execution context.
 
         Parameters
         ----------
@@ -122,8 +125,8 @@ class LayerProfiler(trt.IProfiler):
         """
         Finalize the current iteration by storing all layer timings.
 
-        This should be called after context.report_to_profiler() to commit
-        the current iteration's timings to the aggregate storage.
+        This should be called after each execution to commit the current
+        iteration's timings to the aggregate storage.
         """
         for layer_name, time_ms in self._current_iteration.items():
             self._timings[layer_name].append(time_ms)
@@ -243,23 +246,26 @@ def profile_engine(  # noqa: C901
         The number of profiling iterations to run, by default 100.
     warmup_iterations : int, optional
         The number of warmup iterations to run before profiling, by default 10.
+        One extra execution always runs first, regardless of ``warmup``.
     dla_core : int, optional
         The DLA core to assign DLA layers of the engine to. Default is None.
         If None, any DLA layers will be assigned to DLA core 0.
+        Only used when a path is given.
     device : int, optional
         The CUDA device index to use for the engine. Default is None,
-        which uses the current device.
+        which uses the current device. Only used when a path is given.
     warmup : bool, optional
         Whether to do warmup iterations, by default None.
         If None, warmup will be set to True.
     verbose : bool, optional
-        Whether to output additional information to stdout.
+        Whether to log additional information.
         Default None/False.
 
     Returns
     -------
     ProfilerResult
         A dataclass containing per-layer timing statistics and total execution time.
+        Times are in milliseconds.
 
     """
     if verbose:

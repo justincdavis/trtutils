@@ -156,6 +156,12 @@ class Device:
 
     Instances are **reusable** — engines store one as ``self._device_guard``
     and enter/exit it on every ``execute()`` call.
+
+    Parameters
+    ----------
+    device : int | None
+        The CUDA device index to make current inside the block. If None, the
+        current device is left untouched.
     """
 
     __slots__ = ("_device", "_previous")

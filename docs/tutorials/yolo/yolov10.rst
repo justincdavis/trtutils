@@ -18,7 +18,7 @@ YOLOv10 models can be automatically downloaded and converted to ONNX format usin
 .. code-block:: bash
 
     # Download and convert YOLOv10 models to ONNX
-    # Available models: yolov10n, yolov10s, yolov10m, yolov10l, yolov10x
+    # Available models: yolov10n, yolov10s, yolov10m, yolov10b, yolov10l, yolov10x
     $ python3 -m trtutils download --model yolov10n --output yolov10n.onnx --imgsz 640 --opset 17
 
     # For other YOLOv10 variants
@@ -27,7 +27,19 @@ YOLOv10 models can be automatically downloaded and converted to ONNX format usin
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
+The model class builds the engine and keeps the depthwise convolutions in FP32:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv10
+
+    YOLOv10.build("yolov10n.onnx", "yolov10n.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    YOLOv10.build("yolov10n.onnx", "yolov10n_sst.engine", embed_sst=True)
+
+To build with the CLI instead:
 
 .. code-block:: bash
 
@@ -38,7 +50,7 @@ Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
         --output PATH_TO_OUTPUT \
         --fp16
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

@@ -127,6 +127,16 @@ def index_kind(dtype: np.dtype | type) -> int:
     """
     Return the loadIndex() kind of an index tensor (class ids, counts).
 
+    Parameters
+    ----------
+    dtype : np.dtype | type
+        The datatype of the index tensor.
+
+    Returns
+    -------
+    int
+        The kind the kernels read it with: 0 for int32, 1 for float32, 2 for int64.
+
     Raises
     ------
     ValueError

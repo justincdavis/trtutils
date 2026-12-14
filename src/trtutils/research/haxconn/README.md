@@ -131,6 +131,7 @@ from trtutils.research.haxconn import (
     PCCSModel,
     calibrate,
     characterize,
+    prebuild_engines,
     save_traits,
 )
 
@@ -179,8 +180,9 @@ runtime.close()
 ### Using the pieces on their own
 
 ```python
+from trtutils.builder import build_engine
 from trtutils.inspect import inspect_onnx_layers
-from trtutils.research.haxconn import group_layers, slice_hook, simulate, fit_pccs
+from trtutils.research.haxconn import fit_pccs, group_layers, simulate, slice_hook
 
 groups = group_layers(inspect_onnx_layers("model.onnx"), max_groups=8)
 build_engine("model.onnx", "group3.engine", hooks=[slice_hook(groups[3].first, groups[3].last)])

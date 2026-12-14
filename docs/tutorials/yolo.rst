@@ -6,24 +6,47 @@ YOLO Basic Usage
 This tutorial will guide you through using trtutils with YOLO models.
 We will cover:
 
-1. Building a TensorRT engine from ONNX weights
+1. Downloading ONNX weights and building a TensorRT engine
 2. Running inference with the engine
 3. Advanced features like parallel execution and benchmarking
 
 Building TensorRT Engines
 -------------------------
 
-trtutils provides a simple interface to build TensorRT engines from ONNX weights.
-The :py:func:`~trtutils.trtexec.find_trtexec` function will locate your trtexec
-installation and :py:func:`~trtutils.trtexec.build_engine` will build the engine.
+Download the ONNX weights with the CLI. Each model name comes from the download
+configs; ``--list_models`` prints them all:
 
-Example:
+.. code-block:: console
+
+    $ python3 -m trtutils download --list_models
+    $ python3 -m trtutils download --model yolov8n --output yolov8n.onnx
+
+The model classes download and build from Python. ``build`` adds the NMS and
+other hooks the family needs, and reads the image size from the ONNX:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv8
+
+    YOLOv8.download("yolov8n", "yolov8n.onnx")
+    YOLOv8.build("yolov8n.onnx", "yolo.engine")
+
+For an ONNX that already includes NMS, or for full control, use
+:py:func:`~trtutils.builder.build_engine`:
+
+.. code-block:: python
+
+    from trtutils.builder import build_engine
+
+    build_engine("yolo.onnx", "yolo.engine", fp16=True)
+
+The :py:func:`~trtutils.trtexec.build_engine` wrapper around ``trtexec`` is also
+available (see :py:func:`~trtutils.trtexec.find_trtexec`):
 
 .. code-block:: python
 
     from trtutils.trtexec import build_engine
 
-    # Build a TensorRT engine from ONNX weights
     build_engine(
         "yolo.onnx",
         "yolo.engine",

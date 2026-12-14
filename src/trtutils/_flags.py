@@ -26,14 +26,19 @@ class Flags:
         Whether cuda-python major version is 12.
     CUDA_13 : bool
         Whether cuda-python major version is 13.
+    TRT_VERSION : tuple[int, int]
+        The TensorRT major and minor version as a tuple. (0, 0) if unknown.
     TRT_10 : bool
-        Whether or not TensorRT is version 10 or greater.
+        Whether or not TensorRT has the I/O tensor API (ICudaEngine.num_io_tensors).
+        This is also True on TensorRT 8.6, so gate on TRT_VERSION for version checks.
     TRT_HAS_UINT8 : bool
-        Whether or not TensorRT suports UINT8 datatype.
+        Whether or not TensorRT supports UINT8 datatype.
     TRT_HAS_INT64 : bool
         Whether or not TensorRT supports INT64 datatype.
     NEW_CAN_RUN_ON_DLA : bool
         Whether or not TensorRT supports the new can_run_on_dla method.
+    MEMSIZE_V2 : bool
+        Whether or not ICudaEngine.device_memory_size_v2 is available.
     BUILD_PROGRESS : bool
         Whether or not TensorRT supports the trt.IProgressMonitor interface.
     BUILD_SERIALIZED : bool
@@ -48,8 +53,6 @@ class Flags:
         Whether or not execute_v2 is available.
     EXEC_V1 : bool
         Whether or not execute_v1 is available.
-    TRT_VERSION : tuple[int, int]
-        The TensorRT major and minor version as a tuple.
     IS_JETSON : bool
         Whether or not the system is a Jetson system
     SM_VERSION : int
@@ -92,14 +95,21 @@ class Flags:
     NUM_DLA_CORES : int
         The number of DLA cores available on the system. 0 if none.
     JIT : bool
-        Whether or not to use jit.
+        Whether or not just-in-time compilation is currently enabled
+        (see enable_jit and disable_jit).
     FOUND_NUMBA : bool
         Whether or not a Numba installation was found.
     WARNED_NUMBA_NOT_FOUND : bool
         Whether or not the user has been warned that Numba was
         not found when calling enable_jit.
     NVTX_ENABLED : bool
-        Whether or not NVTX profiling is enabled.
+        Whether or not NVTX profiling is enabled (see enable_nvtx and disable_nvtx).
+
+    Notes
+    -----
+    The device and DLA flags (SM_VERSION, IS_BLACKWELL, SM_ARCH, DEVICE_NAME, HAS_DLA,
+    NUM_DLA_CORES) hold defaults until :meth:`init_device_flags` and
+    :meth:`init_jetson_flags` run, which happens on import of trtutils.
 
     """
 
@@ -145,7 +155,11 @@ class Flags:
     JIT: bool = False
 
     def init_device_flags(self) -> None:
-        """Initialize device-specific flags. Called after core is imported."""
+        """
+        Initialize device-specific flags from the current CUDA device.
+
+        Sets SM_VERSION, IS_BLACKWELL, SM_ARCH and DEVICE_NAME. Called after core is imported.
+        """
         from trtutils.core._device import (  # noqa: PLC0415
             get_compute_capability,
             get_device_name,
@@ -159,7 +173,11 @@ class Flags:
         self.DEVICE_NAME = get_device_name()
 
     def init_jetson_flags(self) -> None:
-        """Initialize Jetson-specific flags. Called after core is imported."""
+        """
+        Initialize the DLA flags (NUM_DLA_CORES and HAS_DLA).
+
+        Called after core is imported.
+        """
         from trtutils.core._device import get_num_dla_cores  # noqa: PLC0415
 
         self.NUM_DLA_CORES = get_num_dla_cores()

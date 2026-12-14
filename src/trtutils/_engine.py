@@ -107,7 +107,7 @@ class TRTEngine(TRTEngineInterface):
         backend : str, optional
             What version of backend execution to use.
             By default 'auto', which will use v3 if available otherwise v2.
-            Options are: ['auto', 'async_v3', 'async_v2]
+            Options are: ['auto', 'async_v3', 'async_v2']
         stream : cuda.cudaStream_t, optional
             The CUDA stream to use for this engine.
             By default None, will allocate a new stream.
@@ -592,6 +592,15 @@ class TRTEngine(TRTEngineInterface):
             The outputs of the network, in :attr:`output_names` order, which
             is not necessarily the ONNX output order.
 
+        Raises
+        ------
+        ValueError
+            If the number of inputs, a dtype, or a shape does not match the
+            engine, a mapping does not name exactly the engine inputs, or
+            TensorRT rejects an input shape.
+        RuntimeError
+            If TensorRT fails to enqueue the execution.
+
         Notes
         -----
         This method always synchronizes the stream before returning,
@@ -720,6 +729,13 @@ class TRTEngine(TRTEngineInterface):
         list[Buffer]
             Device views of the outputs, shaped to the executed input shapes,
             in :attr:`output_names` order.
+
+        Raises
+        ------
+        ValueError
+            If the inputs do not match the engine, as in :meth:`execute`.
+        RuntimeError
+            If TensorRT fails to enqueue the execution.
 
         Notes
         -----

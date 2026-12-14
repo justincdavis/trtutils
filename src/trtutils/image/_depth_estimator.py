@@ -30,7 +30,12 @@ if TYPE_CHECKING:
 
 
 class DepthEstimator(ImageModel, DepthEstimatorInterface):
-    """Implementation of depth estimators."""
+    """
+    Implementation of depth estimators.
+
+    Depth maps are (1, H, W) float32 arrays at the model's output resolution, min-max
+    normalized to [0, 1] unless ``normalize`` is False.
+    """
 
     _OUTPUT_SCHEMA = DepthEstimatorOutputSchema
 
@@ -89,7 +94,7 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
         output_schema : DepthEstimatorOutputSchema, str, optional
             Manually specify the output schema instead of auto-detection.
             Can be a DepthEstimatorOutputSchema enum value or a string matching
-            the enum name (e.g., "DEPTH_ANYTHING", "GENERIC").
+            the enum name (e.g., "DEPTH_ANYTHING", "DEPTH_PRO", "GENERIC").
             By default None, which means the schema will be auto-detected from
             the engine's output names, falling back to GENERIC for any other engine.
         dla_core : int, optional
@@ -118,8 +123,8 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
             Preprocessing and postprocessing run outside the graphs.
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
-            Where to postprocess, 'cpu' or 'cuda'. Default is None, which
-            keeps 'cpu' unless the task's CUDA postprocessor is the default.
+            Where to postprocess. Depth estimators only have a CPU postprocessor, so
+            only 'cpu' (the default, None) is valid and 'cuda' raises a ValueError.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -195,7 +200,7 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
+        outputs : list[np.ndarray] | list[Buffer]
             The raw outputs from the engine to postprocess.
         no_copy : bool, optional
             If True, do not copy the data from the allocated
@@ -207,7 +212,8 @@ class DepthEstimator(ImageModel, DepthEstimatorInterface):
         Returns
         -------
         list[list[np.ndarray]]
-            The postprocessed depth maps per image.
+            The postprocessed outputs per image as float32: the depth map of shape
+            (1, H, W), followed by any further outputs such as the Depth Pro focal length.
 
         """
         if FLAGS.NVTX_ENABLED:

@@ -6,29 +6,47 @@ YOLOv8 Tutorial
 This tutorial will guide you through using trtutils with YOLOv8 models.
 We will cover:
 
-1. Exporting ONNX weights from YOLOv8
+1. Downloading ONNX weights from YOLOv8
 2. Building a TensorRT engine
 3. Running inference with the engine
 
-Exporting ONNX Weights
-----------------------
+Downloading ONNX Weights
+-------------------------
 
-YOLOv8 is implemented by Ultralytics and requires a two-step process for end-to-end ONNX export.
-First, export the basic ONNX weights:
+YOLOv8 models can be automatically downloaded and converted to ONNX format using the trtutils CLI.
+The exporter uses Ultralytics and runs in its own virtual environment:
 
 .. code-block:: bash
 
-    # Install ultralytics if you haven't already
-    $ pip install ultralytics
-    
-    # Export ONNX weights
-    # This will save the ONNX file in the same directory as your PyTorch weights
-    $ yolo export model=TORCH_WEIGHTS format=onnx
+    # Available models: yolov8n, yolov8s, yolov8m, yolov8l, yolov8x
+    $ python3 -m trtutils download --model yolov8n --output yolov8n.onnx --imgsz 640 --opset 17
+
+The same export is available from Python:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv8
+
+    YOLOv8.download("yolov8n", "yolov8n.onnx")
+
+The ONNX holds the raw detection head, so the engine build adds the NMS.
 
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, build a TensorRT engine:
+The model class builds the engine, including the NMS:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv8
+
+    YOLOv8.build("yolov8n.onnx", "yolov8n.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    YOLOv8.build("yolov8n.onnx", "yolov8n_sst.engine", embed_sst=True)
+
+To build with the CLI instead:
 
 .. code-block:: bash
 
@@ -42,7 +60,7 @@ Once you have the ONNX weights, build a TensorRT engine:
         --conf_threshold 0.25 \
         --top_k 100
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

@@ -120,7 +120,7 @@ Only include the parsers your subcommand needs in `parents=`.
 |--------|-------------|-------------|
 | Engine | `trtutils._engine` | `TRTEngine` for loading/executing engines |
 | Core CUDA | `trtutils.core` | Memory ops, streams, CUDA graphs, `Binding` wrappers |
-| Flags | `trtutils._flags` | `TENSORRT_VERSION`, `IS_JETSON`, execution API detection |
+| Flags | `trtutils._flags` | `FLAGS.TRT_VERSION`, `FLAGS.IS_JETSON`, execution API detection |
 | Log | `trtutils._log` | `LOG` logger instance |
 
 ### Submodules

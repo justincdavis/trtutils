@@ -17,12 +17,16 @@ if TYPE_CHECKING:
 
 @dataclass
 class Config:
-    """Class for storing config information on trtutils."""
+    """
+    Class for storing config information on trtutils.
+
+    The module-level instance is exposed as :obj:`trtutils.CONFIG`.
+    """
 
     _PLUGINS_LOADED: bool = field(default=False, init=False)
 
     def load_plugins(self: Self) -> None:
-        """Load the libnvinfer plugins for TensorRT."""
+        """Load the libnvinfer plugins for TensorRT, once per process."""
         if not Config._PLUGINS_LOADED:
             trt.init_libnvinfer_plugins(LOG, "")
             Config._PLUGINS_LOADED = True

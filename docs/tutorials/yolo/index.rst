@@ -46,7 +46,7 @@ The main components are:
    - Supports batch processing
    - Provides easy-to-use API for detection results
 
-2. **ParallelYOLO**: Run multiple models in parallel
+2. **ParallelDetector**: Run multiple models in parallel
    - Efficient multi-model inference
    - Automatic resource management
    - Synchronized execution
@@ -74,26 +74,29 @@ Model-Specific Notes, Features, and Considerations
 
 Each YOLO variant has unique requirements:
 
-- **YOLOv7**: Direct end-to-end ONNX export
-  - Simple conversion process
+- **YOLOv7**: The export includes NMS
+  - Build with ``trtutils build`` or ``YOLOv7.build``
   - Poor DLA compatibility
 
-- **YOLOv8**: Requires two-step ONNX conversion
-  - Based on Ultralytics framework
+- **YOLOv8, YOLOv11, YOLOv12**: Raw detection head
+  - The engine build injects NMS (``build_yolo`` or the model class ``build``)
+
+- **YOLOv9**: The yolov9t to yolov9e exports include NMS
+  - Specify the input shape explicitly when using ``build_engine``
+  - The yolov9tu to yolov9eu variants hold the raw head and get NMS from ``YOLOv9.build``
   - Poor DLA compatibility
 
-- **YOLOv9**: Manual input shape handling
-  - Requires explicit shape specification
+- **YOLOv10**: Removes non-max-suppression at inference time
+  - Build without NMS injection
+  - ``YOLOv10.build`` keeps the depthwise convolutions in FP32
   - Poor DLA compatibility
 
-- **YOLOv10**: Requires virtual environment setup
-  - Based on Ultralytics framework
-  - Removes non-max-suppression at inference time
-  - Compatible with YOLOv8 tools
-  - Poor DLA compatibility
+- **YOLOv13**: Raw detection head
+  - ``YOLOv13.build`` injects NMS and keeps the depthwise convolutions in FP32
 
 - **YOLOX**: Requires special input range handling
   - Uses [0, 255] input range
+  - The engine build injects NMS
   - Good compatibility with DLA
 
 For detailed instructions specific to each model, see the individual tutorials.
@@ -102,8 +105,8 @@ Getting Started
 ---------------
 
 1. Choose the YOLO variant that best suits your needs
-2. Follow the model-specific tutorial for ONNX export
-3. Build the TensorRT engine using the provided scripts
+2. Follow the model-specific tutorial to download the ONNX weights
+3. Build the TensorRT engine with the model class ``build`` method or the CLI
 4. Use the YOLO class for inference
 5. Optimize performance using the advanced features
 

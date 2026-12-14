@@ -193,9 +193,10 @@ class Model:
         Parameters
         ----------
         model : str
-            The model to download.
+            The model variant to download, a key of the family's download config
+            (e.g. ``"yolov8n"``).
         output : Path | str
-            The output path to save the model to.
+            The output path to save the ONNX model to.
         imgsz : int | tuple[int, int], optional
             The image size to use for the model: an int for square, or ``(height, width)``
             (the exporter must support non-square sizes). Defaults to the model's size.
@@ -218,7 +219,8 @@ class Model:
         Raises
         ------
         ValueError
-            If imgsz is invalid for the model, not divisible by its patch size or
+            If ``model`` is not a variant of this family, or imgsz is invalid for the
+            model, not divisible by its patch size or
             output stride, or non-square for an exporter that only takes square sizes, or
             classes are given to a model with a fixed vocabulary.
 
@@ -319,8 +321,9 @@ class Model:
         Raises
         ------
         ValueError
-            If ``embed_sst`` is set and the class sets only one of mean and std, or if
-            ``imgsz`` differs from the ONNX's static image size.
+            If ``embed_sst`` is set and the class sets only one of mean and std, if
+            ``imgsz`` differs from the ONNX's static image size, or if ``imgsz`` is not
+            one the model supports.
 
         """
         onnx_imgsz = cls._onnx_imgsz(onnx)

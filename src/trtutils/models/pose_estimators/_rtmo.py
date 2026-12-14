@@ -25,8 +25,8 @@ class RTMO(PoseEstimator, Model):
     channels in the graph, so the model takes RGB like the other models. The engine runs
     NMS (IoU 0.65) and returns at most 50 people scoring at least 0.1 (mmpose's
     ``score_thr``), plus the next-best row, so it never returns zero rows; postprocessing
-    filters by ``conf_thres`` and applies ``nms_iou_thres`` when it is stricter. Postprocessing runs on the CPU: the
-    outputs are a few kilobytes. CUDA graphs default to off: the in-graph NMS yields
+    filters by ``conf_thres`` and applies ``nms_iou_thres`` when it is stricter.
+    Postprocessing runs on the CPU: the outputs are a few kilobytes. CUDA graphs default to off: the in-graph NMS yields
     data-dependent shapes inside the engine, which TensorRT cannot capture.
     """
 

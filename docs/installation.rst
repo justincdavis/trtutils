@@ -10,9 +10,12 @@ System Requirements
 -------------------
 
 - Python 3.8 to 3.15
-- CUDA toolkit
-- TensorRT
+- CUDA 11, 12, or 13
+- TensorRT 8.6 (JetPack 6) through 10.x. TensorRT 11 is not supported yet
 - NVIDIA GPU or Jetson device
+
+Base dependencies (installed with every extra): ``opencv-python``, ``numpy``,
+``nvtx``, ``jetsontools`` (``>=1.0.0,<2.0.0``), ``tqdm``, and ``typing_extensions``.
 
 Basic Installation
 ------------------
@@ -26,8 +29,9 @@ matches the CUDA version present on the system:
     $ pip install "trtutils[cu12]"  # CUDA 12
     $ pip install "trtutils[cu11]"  # CUDA 11
 
-Each of these installs a matching ``cuda-python`` and ``tensorrt`` package.
-NVIDIA publishes the ``tensorrt`` wheels for Python 3.8 to 3.14, so on
+Each of these installs a matching ``cuda-python`` and ``tensorrt`` package
+(``tensorrt_cu11``, ``tensorrt_cu12`` below 11, and ``tensorrt_cu13`` 10.13 or
+newer below 11). NVIDIA publishes the ``tensorrt`` wheels for Python 3.8 to 3.14, so on
 Python 3.15 install TensorRT by other means (see below).
 
 On Jetson devices TensorRT is provided by Jetpack, so use the Jetpack extra
@@ -100,6 +104,17 @@ This installs:
 - Ultralytics
 - SAHI
 
+PyTorch Support
+~~~~~~~~~~~~~~~
+
+Install PyTorch and Torchvision, used by :mod:`trtutils.compat`:
+
+.. code-block:: console
+
+    $ pip install "trtutils[torch]"
+
+The ``compat`` extra installs both the ``torch`` and ``sahi`` groups.
+
 JIT Compiler Support
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -121,9 +136,11 @@ For development or contributing to trtutils:
     $ pip install "trtutils[dev]"
 
 This installs:
+
 - Testing frameworks
 - Linting tools
 - Documentation generators
+- The ``jit``, ``quantize``, ``compat``, and research (AxoNN, HaX-CoNN) extras
 - Development utilities
 
 Troubleshooting
@@ -158,10 +175,13 @@ After installation, verify your setup:
 
 .. code-block:: python
 
-    from trtutils import TRTEngine
+    import trtutils
 
-    # Create a test engine
-    engine = TRTEngine("test.engine")
-    print("Installation successful!")
+    print(trtutils.__version__)
+    print(trtutils.FLAGS.TRT_VERSION)  # detected TensorRT version
+
+    # load an engine you have built
+    engine = trtutils.TRTEngine("test.engine")
+    print(engine.input_shapes)
 
 For more detailed examples, see the :ref:`Examples <examples>` section.

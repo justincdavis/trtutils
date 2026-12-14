@@ -53,12 +53,18 @@ def cuda_call(call: tuple[cuda.CUresult | cudart.cudaError_t, T]) -> T:
     Parameters
     ----------
     call : tuple[cuda.CUresult | cudart.cudaError_t, T]
-        The CUDA function to call and its arguments.
+        The tuple returned by a CUDA call: the error status followed by its results.
 
     Returns
     -------
     T
-        The result of the CUDA function call.
+        The result of the CUDA call. A single result is returned as is, several
+        results as a tuple, and none as an empty tuple.
+
+    Raises
+    ------
+    RuntimeError
+        If the call returned a CUDA error.
 
     """
     err, res = call[0], call[1:]
@@ -69,7 +75,15 @@ def cuda_call(call: tuple[cuda.CUresult | cudart.cudaError_t, T]) -> T:
 
 
 def init_cuda() -> None:
-    """Initialize CUDA."""
+    """
+    Initialize the CUDA driver API and log the number of CUDA devices.
+
+    Raises
+    ------
+    RuntimeError
+        If CUDA could not be initialized.
+
+    """
     cuda_call(cuda.cuInit(0))
     device_count = cuda_call(cuda.cuDeviceGetCount())
     LOG.info(f"Number of CUDA devices: {device_count}")

@@ -39,7 +39,7 @@ def extract_subgraph(
     ValueError
         If the start_idx is less than 0.
     ValueError
-        If the end_idx is greater than the number of nodes in the graph.
+        If the end_idx is not less than the number of nodes in the graph.
     ValueError
         If the start_idx is greater than the end_idx.
 
@@ -104,18 +104,20 @@ def split_model(
     model : onnx.ModelProto
         The ONNX model to split.
     split_indices : list[int]
-        The indices of the nodes to split the model at.
+        The indices of the nodes to split the model at. Each index is the last
+        node of a subgraph, so ``n`` indices give ``n + 1`` subgraphs.
 
     Returns
     -------
     list[onnx.ModelProto]
+        The sequential subgraphs, in node order.
 
     Raises
     ------
     ValueError
         If the split_indices are not a non-empty list.
     ValueError
-        If the split_indices are not greater than 0.
+        If any of the split_indices is less than 0.
     ValueError
         If the split_indices are not less than the number of nodes in the graph.
 
@@ -171,6 +173,11 @@ def extract_subgraph_from_file(
     end_idx : int
         The index of the last node in the subgraph.
 
+    Raises
+    ------
+    ValueError
+        If the indices are invalid, see :func:`extract_subgraph`.
+
     """
     model = onnx.load(model_path)
     subgraph = extract_subgraph(model, start_idx, end_idx)
@@ -193,6 +200,16 @@ def split_model_from_file(
         The directory to save the subgraphs to.
     split_indices : list[int]
         The indices of the nodes to split the model at.
+
+    Raises
+    ------
+    ValueError
+        If the split_indices are invalid, see :func:`split_model`.
+
+    Notes
+    -----
+    The subgraphs are saved as ``sub_0.onnx``, ``sub_1.onnx``, ... in ``output_dir``,
+    which must already exist.
 
     """
     model = onnx.load(model_path)
