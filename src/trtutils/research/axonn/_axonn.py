@@ -511,6 +511,13 @@ def build_engine(
         LOG.info(f"Energy target: {energy_target}mJ (ratio={energy_ratio})")
         LOG.info(f"Max transitions: {max_transitions}, DLA core: {dla_core}")
 
+    # one calibration cache for every build: a batcher yields its batches only once,
+    # so the final build reads the scales the dla profiling build calibrated
+    cache_dir = None
+    if calibration_cache is None:
+        cache_dir = tempfile.TemporaryDirectory()
+        calibration_cache = Path(cache_dir.name) / "calibration.cache"
+
     # profile
     layers, costs = _profile(
         onnx=onnx_path,
@@ -604,6 +611,8 @@ def build_engine(
         cache=cache,
         verbose=verbose,
     )
+    if cache_dir is not None:
+        cache_dir.cleanup()
 
     if verbose:
         LOG.info(f"Engine saved to {output_path}")
