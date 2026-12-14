@@ -55,7 +55,7 @@ dependencies = [
     "numpy>=1.19.0,<3.0.0",
     "nvtx==0.2.14; python_version == '3.8'",
     "nvtx>=0.2.14; python_version >= '3.9'",
-    "jetsontools>=0.1.0",
+    "jetsontools>=1.0.0,<2.0.0",
     "tqdm>=4.67.1,<5.0.0",
     "typing_extensions>=4.0.0",
 ]
