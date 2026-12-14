@@ -45,10 +45,10 @@ Platform / version support matrix
 * :py:data:`~trtutils.FLAGS.IS_BLACKWELL` — True on SM 10.0+ GPUs.
 * :py:data:`~trtutils.FLAGS.STRONGLY_TYPED_SUPPORTED` — True if the installed
   TensorRT exposes ``trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED``.
-* :py:data:`~trtutils.FLAGS.WEAK_TYPING` � True while TensorRT still has weakly-typed
+* :py:data:`~trtutils.FLAGS.WEAK_TYPING` — True while TensorRT still has weakly-typed
   networks and the ``fp16``/``fp8``/``layer_precision`` builder options. On TRT 11 it
   is False and those options raise :py:class:`RuntimeError`.
-* :py:data:`~trtutils.FLAGS.INT8_CALIBRATION` � True while the implicit INT8
+* :py:data:`~trtutils.FLAGS.INT8_CALIBRATION` — True while the implicit INT8
   calibrators exist. On TRT 11 ``calibration_cache``, ``data_batcher`` and
   weakly-typed ``int8`` raise :py:class:`RuntimeError`; quantize the ONNX instead.
 
