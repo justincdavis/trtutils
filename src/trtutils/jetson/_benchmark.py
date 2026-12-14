@@ -36,6 +36,7 @@ class JetsonBenchmarkResult:
     energy : Metric
         The energy of each execution that had at least one tegrastats sample: its mean
         power draw times its latency.
+
     """
 
     latency: Metric

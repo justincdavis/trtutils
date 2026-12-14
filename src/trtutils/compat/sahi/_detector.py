@@ -35,6 +35,7 @@ class TRTDetectionModel(DetectionModel):
         From :meth:`load_model` if ``model_path`` is not set.
     RuntimeError
         From :meth:`perform_inference` if the model has not been loaded.
+
     """
 
     def check_dependencies(self: Self, packages: list[str] | None = None) -> None:

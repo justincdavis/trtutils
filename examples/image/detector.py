@@ -61,7 +61,7 @@ def main() -> None:
 
         # a list of images is a batch, a single image returns one list of detections
         # (the engine must be built with a batch size of at least 2 for a batch of 2)
-        if detector.batch_size >= 2:
+        if detector.batch_size > 1:
             batch = detector.end2end([img, img])
             print(f"BATCH: bboxes per image: {[len(dets) for dets in batch]}")
 

@@ -162,6 +162,7 @@ class Device:
     device : int | None
         The CUDA device index to make current inside the block. If None, the
         current device is left untouched.
+
     """
 
     __slots__ = ("_device", "_previous")

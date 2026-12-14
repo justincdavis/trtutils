@@ -24,7 +24,6 @@ import time
 from pathlib import Path
 
 import numpy as np
-
 import tensorrt as trt
 
 from trtutils import FLAGS, TRTEngine, build_engine, set_log_level

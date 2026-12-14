@@ -108,6 +108,7 @@ class EngineInfo:
         Whether or not the additional NMS operation should be class agnostic.
     cpu_resize : bool | None
         Whether to resize images on the CPU.
+
     """
 
     engine_path: Path | str

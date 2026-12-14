@@ -77,7 +77,7 @@ def main() -> None:
     print(f"Built dynamic-batch engine -> {dyn_engine_path}")
 
     # INT8: calibrate with real images, passed as the first command line argument
-    if len(sys.argv) < 2:
+    if len(sys.argv) <= 1:
         print("Pass a directory of images to also build an INT8 engine.")
         return
     if not FLAGS.INT8_CALIBRATION:

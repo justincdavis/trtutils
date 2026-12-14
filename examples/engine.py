@@ -44,7 +44,7 @@ def main() -> None:
     outputs = engine.execute(data)
 
     # a mapping from input name to Buffer is safest when inputs share a shape and dtype
-    named = {name: buf for name, buf in zip(engine.input_names, data)}
+    named = dict(zip(engine.input_names, data))
     outputs = engine.execute(named)
 
     # device Buffers are read by TensorRT in place
