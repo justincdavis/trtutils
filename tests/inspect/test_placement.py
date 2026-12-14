@@ -144,6 +144,32 @@ def test_gpu_subgraph_range_runs_on_gpu() -> None:
     assert report.dla_coverage == 0.0
 
 
+def test_myelin_metadata_places_fused_layers_on_gpu() -> None:
+    """TensorRT 10 Myelin layers carry a _myl suffix and list fused layers in Metadata."""
+    info = {
+        "Layers": [
+            {
+                "Name": "/c1/Conv_myl0_2",
+                "LayerType": "correlation",
+                "Metadata": "[ONNX Layer: /c1/Conv]\x1f[ONNX Layer: /Relu]",
+            },
+            {
+                "Name": "/c2/Conv_myl0_3",
+                "LayerType": "correlation",
+                "Metadata": "[ONNX Layer: /c2/Conv]",
+            },
+            {"Name": "__myl_Tran_myl0_4", "LayerType": "kgen"},
+        ],
+        "Bindings": ["in_0", "out_0"],
+    }
+    layers = [_layer(0, "/c1/Conv", "CONVOLUTION"), _layer(1, "/Relu", "ACTIVATION")]
+    layers.append(_layer(2, "/c2/Conv", "CONVOLUTION"))
+    report = PlacementReport.from_inspector_json(info, layers)
+    assert report.engine_layers[0].onnx_layers == ("/c1/Conv", "/Relu")
+    assert report.network_devices == {"/c1/Conv": "gpu", "/Relu": "gpu", "/c2/Conv": "gpu"}
+    assert PlacementReport.from_dict(json.loads(json.dumps(report.to_dict()))) == report
+
+
 def test_reformat_chain_to_output_is_io() -> None:
     """Reformats chained from a DLA subgraph to an engine output are I/O reformats."""
     report = PlacementReport(
