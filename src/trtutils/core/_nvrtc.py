@@ -192,14 +192,25 @@ def compile_kernel(
         for opt in opts:
             opts_with_cuda_include_dir.append(opt.encode())
 
-    nvrtc_call(
-        nvrtc.nvrtcCompileProgram(prog, len(opts_with_cuda_include_dir), opts_with_cuda_include_dir)
-    )
+    try:
+        (err,) = nvrtc.nvrtcCompileProgram(
+            prog, len(opts_with_cuda_include_dir), opts_with_cuda_include_dir
+        )
+        if err != nvrtc.nvrtcResult.NVRTC_SUCCESS:
+            # include the compiler log so the failing line is visible
+            log_size = nvrtc_call(nvrtc.nvrtcGetProgramLogSize(prog))
+            log_buffer = b"\0" * log_size
+            nvrtc_call(nvrtc.nvrtcGetProgramLog(prog, log_buffer))
+            log = log_buffer.rstrip(b"\0").decode(errors="replace")
+            err_msg = f"NVRTC failed to compile kernel {name}: {err}\n{log}"
+            raise RuntimeError(err_msg)
 
-    # generate the actual kernel ptx
-    ptx_size = nvrtc_call(nvrtc.nvrtcGetPTXSize(prog))
-    ptx_buffer = b"\0" * ptx_size
-    nvrtc_call(nvrtc.nvrtcGetPTX(prog, ptx_buffer))
+        # generate the actual kernel ptx
+        ptx_size = nvrtc_call(nvrtc.nvrtcGetPTXSize(prog))
+        ptx_buffer = b"\0" * ptx_size
+        nvrtc_call(nvrtc.nvrtcGetPTX(prog, ptx_buffer))
+    finally:
+        nvrtc_call(nvrtc.nvrtcDestroyProgram(prog))
 
     return np.frombuffer(ptx_buffer, dtype=np.uint8)
 

@@ -50,6 +50,8 @@ _SST_KERNELS = {
     np.dtype(np.float32): (SST_FAST, IMAGENET_SST),
     np.dtype(np.float16): (SST_FAST_F16, IMAGENET_SST_F16),
 }
+# the sst kernels index by a fixed TILE_DIM of 32, so they ignore the threads setting
+_SST_TILE_DIM = 32
 
 
 class GPUImagePreprocessor(ImagePreprocessor):
@@ -101,8 +103,8 @@ class GPUImagePreprocessor(ImagePreprocessor):
             The CUDA stream to use for preprocessing execution.
             If not provided, the preprocessor will use its own stream.
         threads : tuple[int, int, int], optional
-            The number of threads to use per-block of computation.
-            Can be changed depending on GPU size.
+            The number of threads per block for the resize kernels.
+            Can be changed depending on GPU size. By default (32, 32, 1).
         tag : str, optional
             The tag to prefix to all logging statements made.
             By default None, no tag.
@@ -1080,8 +1082,8 @@ class CUDAPreprocessor(GPUImagePreprocessor):
             The CUDA stream to use for preprocessing execution.
             If not provided, the preprocessor will use its own stream.
         threads : tuple[int, int, int], optional
-            The number of threads to use per-block of computation.
-            Can be changed depending on GPU size.
+            The number of threads per block for the resize kernels.
+            Can be changed depending on GPU size. By default (32, 32, 1).
         tag : str, optional
             The tag to prefix to all logging statements made.
             By default None, which tags 'CUDAPreprocessor'; a tag is
@@ -1367,14 +1369,14 @@ class CUDAPreprocessor(GPUImagePreprocessor):
 
         # Run batched SST kernel with batch_size in Z dimension
         batch_num_blocks = (
-            self._num_blocks[0],
-            self._num_blocks[1],
+            math.ceil(self._o_shape[0] / _SST_TILE_DIM),
+            math.ceil(self._o_shape[1] / _SST_TILE_DIM),
             batch_size,
         )
 
         self._sst_kernel.call(
             batch_num_blocks,
-            self._num_threads,
+            (_SST_TILE_DIM, _SST_TILE_DIM, 1),
             self._stream,
             sst_args,
         )

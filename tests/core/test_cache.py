@@ -135,3 +135,30 @@ def test_timing_cache_roundtrip(patched_cache_dir, tmp_path) -> None:
     cache.store_timing_cache(src2, overwrite=True)
     _, path = cache.query_timing_cache()
     assert path.read_bytes() == b"v2"
+
+
+class _FakeTimingCache:
+    def __init__(self, data: bytes) -> None:
+        self._data = data
+
+    def serialize(self) -> bytes:
+        return self._data
+
+
+@pytest.mark.cpu
+@pytest.mark.parametrize(
+    ("overwrite", "expected"),
+    [
+        pytest.param(True, b"v2", id="overwrite"),
+        pytest.param(False, b"v1", id="keep-existing"),
+    ],
+)
+def test_save_timing_cache_to_global(patched_cache_dir, overwrite, expected) -> None:
+    """save_timing_cache_to_global writes the serialized cache and honors overwrite."""
+    patched_cache_dir.rmdir()
+    path = cache.save_timing_cache_to_global(_FakeTimingCache(b"v1"))
+    assert path == patched_cache_dir / "global.cache"
+    assert path.read_bytes() == b"v1"
+    path = cache.save_timing_cache_to_global(_FakeTimingCache(b"v2"), overwrite=overwrite)
+    assert path.read_bytes() == expected
+    assert [p.name for p in patched_cache_dir.iterdir()] == ["global.cache"]

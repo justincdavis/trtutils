@@ -43,7 +43,6 @@ Functions
 from __future__ import annotations
 
 import os
-import tempfile
 from pathlib import Path
 from typing import Protocol
 
@@ -345,10 +344,10 @@ def save_timing_cache_to_global(timing_cache_obj: _TimingCache, *, overwrite: bo
         The path of the global timing cache in the cache directory.
 
     """
-    serialized_cache = memoryview(timing_cache_obj.serialize())
+    cache_path = get_cache_dir() / "global.cache"
+    if not overwrite and cache_path.exists():
+        return cache_path
 
-    # create a temporary file to store the serialized cache
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".cache") as tmp_file:
-        tmp_path = Path(tmp_file.name)
-        tmp_path.write_bytes(serialized_cache)
-        return store_timing_cache(tmp_path, overwrite=overwrite, delete_source=True)
+    get_cache_dir().mkdir(parents=True, exist_ok=True)
+    write_atomic(cache_path, memoryview(timing_cache_obj.serialize()))
+    return cache_path
