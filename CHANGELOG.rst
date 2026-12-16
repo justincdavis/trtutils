@@ -33,7 +33,8 @@ Image models
   ``get_preprocessor``, ``mock_run``, ``shape_contexts``. Image models accept ``Buffer`` inputs
   (device, mapped or host), alone or mixed with arrays
 * ``output_schema`` override (enum or name) on the task models; outputs are matched by name.
-  ``image.interfaces`` protocols and ``image.types`` result aliases for every task
+  The schema enums are public in ``image.schema``. ``image.interfaces`` protocols and
+  ``image.types`` result aliases for every task
 * Task options: ``Detector(class_map=...)`` with ``image.COCO91_TO_COCO80``,
   ``Classifier(softmax=...)``, ``DepthEstimator(normalize=False)`` for raw depth,
   ``FeatureExtractor(normalize=...)`` and ``end2end_boxes`` (one embedding per box),

@@ -20,6 +20,8 @@ Submodules
     Base ONNX models for creating 'micro-engines' for image processing.
 :mod:`sahi`
     SAHI (Slicing Aided Hyper Inference) for object detection.
+:mod:`schema`
+    Input and output schemas, to override a model's detected export layout.
 :mod:`types`
     Type aliases for image model results.
 
@@ -86,6 +88,7 @@ from . import (
     postprocessors,
     preprocessors,
     sahi,
+    schema,
 )
 from ._class_maps import COCO91_TO_COCO80
 from ._classifier import Classifier
@@ -133,4 +136,5 @@ __all__ = [
     "postprocessors",
     "preprocessors",
     "sahi",
+    "schema",
 ]
