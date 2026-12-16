@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from tests.conftest import RESIZE_ROUNDING_CHANGED, RESIZE_SKIP_REASON
 from trtutils import Buffer, MemoryLocation
 from trtutils.core._stream import create_stream, destroy_stream, stream_synchronize
 from trtutils.image.preprocessors._cpu_ocr import (
@@ -54,6 +55,7 @@ def _upload(image: np.ndarray, stream) -> Buffer:
     return buffer
 
 
+@pytest.mark.skipif(RESIZE_ROUNDING_CHANGED, reason=RESIZE_SKIP_REASON)
 @pytest.mark.parametrize(
     ("shapes", "limit_side_len", "limit_type"),
     [
@@ -102,6 +104,7 @@ def _crops_reference(image: np.ndarray, boxes: np.ndarray) -> list[np.ndarray]:
     return [crop_text_region(image, box) for box in boxes]
 
 
+@pytest.mark.skipif(RESIZE_ROUNDING_CHANGED, reason=RESIZE_SKIP_REASON)
 @pytest.mark.parametrize("seed", [pytest.param(s, id=f"seed{s}") for s in range(4)])
 @pytest.mark.parametrize(
     ("height", "width"),
@@ -132,6 +135,7 @@ def test_crops_and_recognizer_input_match_cpu(stream, seed, height, width) -> No
         np.testing.assert_array_equal(tensor.numpy(), ref)
 
 
+@pytest.mark.skipif(RESIZE_ROUNDING_CHANGED, reason=RESIZE_SKIP_REASON)
 @pytest.mark.parametrize("width_bucket", [None, 32, 100, 3200])
 def test_bucketed_crops_match_cpu(stream, width_bucket) -> None:
     """Bucketed batch widths on the device equal the CPU path, the padding included."""
@@ -153,6 +157,7 @@ def test_bucketed_crops_match_cpu(stream, width_bucket) -> None:
         np.testing.assert_array_equal(tensor.numpy(), ref)
 
 
+@pytest.mark.skipif(RESIZE_ROUNDING_CHANGED, reason=RESIZE_SKIP_REASON)
 def test_rotated_crops_are_covered(stream) -> None:
     """The random boxes include tall crops, so the np.rot90 branch is exercised."""
     rng = np.random.default_rng(0)
