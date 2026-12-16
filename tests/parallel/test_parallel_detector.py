@@ -124,3 +124,11 @@ def test_models_before_init_raise_not_initialized() -> None:
         _ = det.models
     with pytest.raises(RuntimeError, match="Model 1 is not initialized"):
         det.get_model(1)
+
+
+def test_del_after_failed_init_does_not_raise() -> None:
+    """A detector whose __init__ failed early is collected without a second error."""
+    with pytest.raises(TypeError):
+        ParallelDetector(engines=5)  # type: ignore[arg-type]
+    det = ParallelDetector.__new__(ParallelDetector)
+    det.__del__()
