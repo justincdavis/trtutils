@@ -27,6 +27,7 @@ from trtutils.models import (
     RTDETRv1,
     SAM2Decoder,
     SAMDecoder,
+    ViT,
     YOLOv8,
     YOLOv10,
 )
@@ -161,6 +162,8 @@ def test_validate_imgsz_rejects(model_cls, imgsz, match) -> None:
         pytest.param(MobileNetV4, "mobilenetv4_conv_small", None, 224, id="mnv4-small-default"),
         pytest.param(MobileNetV4, "mobilenetv4_hybrid_large", None, 384, id="mnv4-large-default"),
         pytest.param(MobileNetV4, "mobilenetv4_conv_medium", 320, 320, id="mnv4-test-size"),
+        pytest.param(ViT, "vit_b_16", None, 224, id="vit-default"),
+        pytest.param(ViT, "vit_h_14", None, 518, id="vit-h-swag"),
     ],
 )
 def test_download_resolves_imgsz(tmp_path, model_cls, model, imgsz, expected) -> None:
@@ -176,6 +179,7 @@ def test_download_resolves_imgsz(tmp_path, model_cls, model, imgsz, expected) ->
         pytest.param(YOLOv10, "fake_model_xyz", None, "not supported", id="unknown-model"),
         pytest.param(DEIMv2, "deimv2_atto", 640, "requires imgsz of 320", id="variant-mismatch"),
         pytest.param(RFDETR, "rfdetr_n", 576, "requires imgsz of 384", id="rfdetr-mismatch"),
+        pytest.param(ViT, "vit_h_14", 224, "requires imgsz of 518", id="vit-h-mismatch"),
         pytest.param(DeiT, "deit3_small", None, "not supported", id="deit-other-family"),
         pytest.param(DeiT, "deit_tiny", 250, "divisible by 16", id="deit-patch"),
         pytest.param(DeiT3, "deit3_huge", 256, "divisible by 14", id="deit3-huge-patch"),

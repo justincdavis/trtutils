@@ -209,6 +209,13 @@ Fixed
 * ``register_jit`` functions run Numba-compiled (the ``jit`` extra had no effect). ``JIT``,
   ``NVTX`` and ``LOG.with_level`` / ``LOG.suppress`` restore the prior state when nested, and the
   logger level alone decides what is emitted
+* ``download`` creates the output's directory before exporting (a missing one failed after the
+  export), and a cached exporter repo that lacks the pinned commit is fetched instead of failing
+  checkout until ``--no_cache``
+* YOLOv9 ``download`` exports at the requested ``opset`` (it was fixed at 12), and ``vit_h_14``
+  exports at 518, the fixed size of its default SWAG weights
+* CLI: ``detect`` / ``classify`` accept upper-case file extensions, and ``download`` without
+  ``--model`` or ``--output`` exits nonzero
 
 Removed
 ^^^^^^^

@@ -365,6 +365,8 @@ def download(
     """
     check_uv_version()
     output = Path(output)
+    # create the output directory before the export so a bad path fails fast
+    output.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as temp_dir:
         model_path = download_model(

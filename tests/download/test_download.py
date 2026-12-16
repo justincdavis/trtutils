@@ -121,13 +121,12 @@ def test_download_calls_download_model_and_copies(tmp_path) -> None:
 
 
 def test_download_accepts_str_output(tmp_path) -> None:
-    """A str output (Python API) works: sidecar copy uses output.parent."""
+    """A str output (Python API) works, its missing directories are made, sidecar goes beside it."""
     model = tmp_path / "fake" / "model.onnx"
     model.parent.mkdir()
     model.write_text("x")
     model.with_name("model.onnx.data").write_text("w")
-    output = tmp_path / "out" / "output.onnx"
-    output.parent.mkdir()
+    output = tmp_path / "out" / "nested" / "output.onnx"
     with patch("trtutils.download._download.check_uv_version"), patch(
         "trtutils.download._download.download_model", return_value=model
     ):

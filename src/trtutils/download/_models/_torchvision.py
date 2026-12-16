@@ -30,7 +30,7 @@ def export_torchvision_classifier(
 ) -> Path:
     _224 = 224
     if imgsz is None:
-        imgsz = _224
+        imgsz = int(config.get("imgsz", _224))
     dynamic_axes = '{"input": {0: "batch_size"}, "output": {0: "batch_size"}}' if dynamic else "None"
     script_content = f"""\
 import torch

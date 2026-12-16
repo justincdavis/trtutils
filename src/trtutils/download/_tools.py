@@ -333,7 +333,8 @@ def git_clone(
     target_path = directory / repo_name
 
     # Check if repo exists in cache
-    if cache_repo_path.exists() and not no_cache:
+    used_cache = cache_repo_path.exists() and not no_cache
+    if used_cache:
         # Copy from cache
         LOG.info(f"Using cached repository: {repo_name}")
         shutil.copytree(cache_repo_path, target_path)
@@ -352,6 +353,17 @@ def git_clone(
         LOG.info(f"Cached repository: {repo_name}")
 
     if commit:
+        # a cache from an older pin may lack the commit, so fetch it and refresh the cache
+        if used_cache and run_cmd(
+            ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
+            cwd=target_path,
+            verbose=verbose,
+            check=False,
+        ):
+            LOG.info(f"Fetching {repo_name}: cached repository lacks commit {commit}")
+            run_cmd(["git", "fetch", "origin"], cwd=target_path, verbose=verbose)
+            shutil.rmtree(cache_repo_path)
+            shutil.copytree(target_path, cache_repo_path)
         run_cmd(
             ["git", "checkout", commit],
             cwd=target_path,

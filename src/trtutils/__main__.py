@@ -691,8 +691,9 @@ def _detect(args: SimpleNamespace) -> None:
     video_extensions = [".mp4", ".avi", ".mov"]
 
     input_path = Path(args.input)
-    is_image = input_path.suffix in img_extensions
-    is_video = input_path.suffix in video_extensions
+    suffix = input_path.suffix.lower()
+    is_image = suffix in img_extensions
+    is_video = suffix in video_extensions
     if not is_image and not is_video:
         err_msg = f"Invalid input file: {input_path}"
         raise ValueError(err_msg)
@@ -905,7 +906,7 @@ def _classify(args: SimpleNamespace) -> None:
     img_extensions = [".jpg", ".jpeg", ".png"]
 
     input_path = Path(args.input)
-    is_image = input_path.suffix in img_extensions
+    is_image = input_path.suffix.lower() in img_extensions
     if not is_image:
         err_msg = f"Invalid input file: {input_path}"
         raise ValueError(err_msg)
@@ -1246,6 +1247,11 @@ def _download(args: SimpleNamespace) -> None:
             None skips simplification, an empty list runs the default tools
             (polygraphy, onnxslim), otherwise the named tools run in order.
 
+    Raises
+    ------
+    ValueError
+        If --model or --output is missing.
+
     """
     if args.list_models:
         configs = trtutils.download.load_model_configs()
@@ -1258,8 +1264,8 @@ def _download(args: SimpleNamespace) -> None:
         return
 
     if args.model is None or args.output is None:
-        LOG.error("--model and --output are required for downloading.")
-        return
+        err_msg = "--model and --output are required for downloading."
+        raise ValueError(err_msg)
 
     if args.simplify is None:
         simplify_value = None
