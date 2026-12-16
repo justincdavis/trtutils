@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from tests.conftest import MASK_ROUNDING_CHANGED, MASK_SKIP_REASON
 from trtutils.image.postprocessors._cpu_segmentation import MaskCanvas, postprocess_yolo_seg
 from trtutils.image.postprocessors._cuda_segmentation import CUDASegPostprocessor
 
@@ -35,6 +36,7 @@ def _assert_seg_equal(ours: list, ref: list, fields: int = 4) -> None:
             np.testing.assert_array_equal(got[field], want[field])
 
 
+@pytest.mark.skipif(MASK_ROUNDING_CHANGED, reason=MASK_SKIP_REASON)
 @pytest.mark.parametrize(
     ("batch", "conf_thres", "nms_iou_thres", "max_det", "num"),
     [
@@ -70,6 +72,7 @@ def test_cuda_seg_matches_cpu(
         _assert_seg_equal(ours, ref)
 
 
+@pytest.mark.skipif(MASK_ROUNDING_CHANGED, reason=MASK_SKIP_REASON)
 @pytest.mark.parametrize(
     "ratio",
     [
@@ -197,6 +200,7 @@ def test_seg_canvas_clears_when_nothing_is_kept() -> None:
     np.testing.assert_array_equal(again[0][3], fresh[0][3])
 
 
+@pytest.mark.skipif(MASK_ROUNDING_CHANGED, reason=MASK_SKIP_REASON)
 def test_cuda_seg_reused_canvases_grow_and_shrink(cuda_stream, to_device) -> None:
     """Frames with more, fewer, then more masks than the canvas holds, and a new frame size."""
     rng = np.random.default_rng(1)

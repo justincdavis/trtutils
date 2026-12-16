@@ -14,6 +14,7 @@ if _CPU_ONLY:
 
 from pathlib import Path
 
+import cv2
 import pytest
 
 BASE_DIR = Path(__file__).parent.parent
@@ -34,6 +35,19 @@ PREPROCESSORS = [
     pytest.param("trt", None, id="trt"),
     pytest.param("cuda", True, id="cuda-cpu_resize"),
 ]
+
+# The CUDA kernels mirror the OpenCV 4.x fixed-point arithmetic bit for bit. 4.14 changed
+# the rounding of cv2.resize and cv2.warpPerspective, and OpenCV 5 changed the rounding of
+# the mask resize again, so the exact parity assertions only hold on OpenCV 4.x.
+_OPENCV_VERSION = tuple(int(part) for part in cv2.__version__.split(".")[:2])
+RESIZE_ROUNDING_CHANGED = _OPENCV_VERSION >= (4, 14)
+RESIZE_SKIP_REASON = (
+    "OpenCV >= 4.14 changed resize/warp rounding; the CUDA kernels mirror the 4.x arithmetic"
+)
+MASK_ROUNDING_CHANGED = _OPENCV_VERSION >= (5, 0)
+MASK_SKIP_REASON = (
+    "OpenCV >= 5.0 changed mask resize rounding; the kernels mirror the 4.x arithmetic"
+)
 
 if not _CPU_ONLY:
     from tests._gpu_fixtures import *  # noqa: F403
