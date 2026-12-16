@@ -136,9 +136,22 @@ def get_detections(
     list[list[Detection]]
         Detections per image, each Detection is (bbox, score, class_id).
 
+    Raises
+    ------
+    ValueError
+        If the outputs are raw engine outputs rather than postprocessed ones.
+
     """
     all_results = []
     for image_outputs in outputs:
+        # raw engine outputs are arrays, postprocessed ones are [bboxes, scores, class_ids]
+        if isinstance(image_outputs, np.ndarray) or len(image_outputs) != 3:  # noqa: PLR2004
+            err_msg = (
+                "get_detections takes postprocessed outputs ([bboxes, scores, class_ids] per"
+                " image), got raw engine outputs; run postprocess() first or pass"
+                " postprocess=True to submit()"
+            )
+            raise ValueError(err_msg)
         if verbose:
             LOG.debug(f"Decoding detections, num candidates: {len(image_outputs[0])}")
 

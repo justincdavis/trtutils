@@ -229,6 +229,13 @@ def test_get_detections(batch_size) -> None:
 
 
 @pytest.mark.parametrize("batch_size", BATCH_SIZES)
+def test_get_detections_rejects_raw_outputs(batch_size) -> None:
+    """get_detections() on raw engine outputs says to postprocess first."""
+    with pytest.raises(ValueError, match="postprocess"):
+        get_detections(_yolov10_output(batch_size))
+
+
+@pytest.mark.parametrize("batch_size", BATCH_SIZES)
 def test_postprocess_classifications(batch_size) -> None:
     """Softmax probabilities sum to 1, rank the planted classes first, and match per-image calls."""
     outputs = _classification_output(batch_size)
