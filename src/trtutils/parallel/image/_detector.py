@@ -347,7 +347,7 @@ class ParallelDetector:
         """
         models = [m for m in self._models.copy() if m is not None]
         if len(models) != len(self._models):
-            err_msg = "Some or all models are None, models are initalized yet."
+            err_msg = "Models are not initialized yet."
             raise RuntimeError(err_msg)
         return models
 
@@ -373,7 +373,7 @@ class ParallelDetector:
         """
         model = self._models[modelid]
         if model is None:
-            err_msg = "Accessing models before intialization completed."
+            err_msg = f"Model {modelid} is not initialized yet."
             raise RuntimeError(err_msg)
         return model
 

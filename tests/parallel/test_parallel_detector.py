@@ -114,3 +114,13 @@ def test_retrieve_takes_every_result_before_raising(detector) -> None:
     outputs, _, _ = detector.retrieve()
     assert len(outputs) == 2
     assert all(queue.empty() for queue in detector._oqueues)
+
+
+def test_models_before_init_raise_not_initialized() -> None:
+    """Reading models before their workers have built them says they are not initialized."""
+    det = ParallelDetector.__new__(ParallelDetector)
+    det._models = [None, None]
+    with pytest.raises(RuntimeError, match="not initialized"):
+        _ = det.models
+    with pytest.raises(RuntimeError, match="Model 1 is not initialized"):
+        det.get_model(1)

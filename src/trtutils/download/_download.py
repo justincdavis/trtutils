@@ -46,15 +46,12 @@ def load_model_configs() -> dict[str, dict[str, dict[str, str]]]:
     model_configs: dict[str, dict[str, dict[str, str]]] = {}
 
     for config_path in configs_dir.glob("*.json"):
-        model_type = config_path.stem
-        try:
-            with config_path.open() as f:
-                family = json.load(f)
-        except (FileNotFoundError, KeyError) as e:
-            LOG.warning(f"Failed to load configuration file {config_path.name}: {e}")
-            continue
+        with config_path.open() as f:
+            family = json.load(f)
         defaults = family.pop("_defaults", {})
-        model_configs[model_type] = {name: {**defaults, **entry} for name, entry in family.items()}
+        model_configs[config_path.stem] = {
+            name: {**defaults, **entry} for name, entry in family.items()
+        }
 
     return model_configs
 
