@@ -140,3 +140,33 @@ def test_build_engine_reuses_profiling_calibration_cache(monkeypatch, tmp_path) 
 
     assert profiled[0] is not None
     assert built == profiled
+
+
+def test_solve_finds_schedule_slower_than_gpu() -> None:
+    """A schedule slower than all-GPU is found when only it meets the energy target."""
+    from trtutils.inspect._types import LayerInfo
+    from trtutils.research.axonn._axonn import _solve
+    from trtutils.research.axonn._types import TransitionCosts
+
+    layers = [
+        LayerInfo(
+            index=i,
+            name=f"layer{i}",
+            layer_type="CONVOLUTION",
+            precision=None,
+            input_tensor_size=0,
+            output_tensor_size=0,
+            dla_compatible=True,
+        )
+        for i in range(2)
+    ]
+    costs = {
+        i: LayerCost(gpu_time_ms=1.0, gpu_energy_mj=1.0, dla_time_ms=2.0, dla_energy_mj=0.1)
+        for i in range(2)
+    }
+
+    schedule = _solve(layers, costs, energy_ratio=0.5, tc=TransitionCosts())
+
+    assert schedule is not None
+    assert schedule.assignments == {0: Processor.DLA, 1: Processor.DLA}
+    assert schedule.total_time_ms == pytest.approx(4.0)
