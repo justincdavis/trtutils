@@ -14,8 +14,6 @@ from trtutils.compat._libs import trt
 from trtutils.profiling import profile_engine
 from trtutils.profiling._profiler import LayerProfiler, _NoOpProfiler, attached_profiler
 
-pytestmark = pytest.mark.gpu
-
 
 class _CountingProfiler(trt.IProfiler):
     def __init__(self) -> None:
