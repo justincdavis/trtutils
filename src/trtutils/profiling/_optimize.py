@@ -163,7 +163,6 @@ def identify_quantize_speedups_by_layer(  # noqa: C901
                     verbose=verbose,
                 )
 
-
         if verbose:
             LOG.info(f"Building FP16 engine for ONNX model {onnx_path.stem}")
         build_func(

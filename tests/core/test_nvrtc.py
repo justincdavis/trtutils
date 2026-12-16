@@ -137,9 +137,7 @@ def test_compile_and_load_kernel() -> None:
 )
 def test_compile_kernel_destroys_program(kernel, name, error) -> None:
     """compile_kernel destroys its program and puts the compiler log in compile errors."""
-    with patch.object(
-        nvrtc, "nvrtcDestroyProgram", wraps=nvrtc.nvrtcDestroyProgram
-    ) as destroy:
+    with patch.object(nvrtc, "nvrtcDestroyProgram", wraps=nvrtc.nvrtcDestroyProgram) as destroy:
         if error is None:
             compile_kernel(kernel, name)
         else:

@@ -405,7 +405,7 @@ class TestPreprocessor:
     ],
 )
 @pytest.mark.parametrize("norm", NORMALIZATIONS)
-@pytest.mark.parametrize("resize", ("letterbox", "linear"))
+@pytest.mark.parametrize("resize", ["letterbox", "linear"])
 def test_cuda_threads_match_default(resize, norm, threads, frames, build_preprocessor) -> None:
     """CUDAPreprocessor outputs do not depend on its threads per block."""
     case = Case(backend="cuda", resize=resize, norm=norm)

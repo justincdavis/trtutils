@@ -79,7 +79,7 @@ def test_identify_quantize_speedups_cleans_up(monkeypatch, tmp_path) -> None:
         Path(output_path).write_bytes(b"int8" if int8 else b"fp16")
         built.append(Path(output_path))
 
-    def profile_engine(engine_path, **_kwargs) -> ProfilerResult:
+    def profile_engine(engine_path, **_kwargs: object) -> ProfilerResult:
         mean = 1.0 if Path(engine_path).read_bytes() == b"int8" else 2.0
         layer = _timing("/conv", mean)
         return ProfilerResult(layers=[layer], total_time=_timing("TOTAL", mean), iterations=1)
