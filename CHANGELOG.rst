@@ -209,6 +209,9 @@ Fixed
 * ``register_jit`` functions run Numba-compiled (the ``jit`` extra had no effect). ``JIT``,
   ``NVTX`` and ``LOG.with_level`` / ``LOG.suppress`` restore the prior state when nested, and the
   logger level alone decides what is emitted
+* ``.build(strongly_typed=True)`` works for the models with an FP32 depthwise pin (YOLOv10,
+  YOLOv13, OSNet, RT-DETRv1/v4, D-FINE, DEIM) and the PP-OCR models; it raised ``ValueError``
+* ``ImageEncoder.end2end`` returns copies; the embeddings were overwritten by the next call
 
 Removed
 ^^^^^^^

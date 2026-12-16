@@ -546,7 +546,8 @@ class ImageEncoder(ImageModel, ImageEncoderInterface):
         return self._end2end_core(
             images,
             verbose=verbose,
-            post=self._post_fn(verbose=verbose),
+            # the embeddings go to the caller, so copy them out of the reused engine buffers
+            post=lambda o, _r, _p, _nc: self.postprocess(o, no_copy=False, verbose=verbose),
             get=lambda pp: get_image_embeddings(pp, verbose=verbose),
         )
 

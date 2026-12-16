@@ -153,6 +153,17 @@ def test_results_stable_across_images_and_calls(sam, images) -> None:
     _assert_masks_equal(sam.predict(boxes=HORSE_BOX), ref)
 
 
+def test_encoder_end2end_results_are_independent(family, encoder_engine, images) -> None:
+    """Encoder end2end embeddings are copies, so a later call leaves earlier results alone."""
+    encoder = family[1](encoder_engine, warmup=False)
+    horse = encoder.end2end(images["horse"].array)
+    ref = horse.copy()
+    people = encoder.end2end(images["people"].array)
+    np.testing.assert_array_equal(horse, ref)
+    assert not np.shares_memory(horse, people)
+    assert not np.array_equal(horse, people)
+
+
 @pytest.mark.cuda_graph
 def test_varying_point_counts(sam, images) -> None:
     """Prompts of 2 to 8 decoder points in any order give the same masks as when run alone."""

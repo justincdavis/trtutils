@@ -174,8 +174,8 @@ class PPOCRDetector(TextDetector, Model):
                     ),
                 ),
             ],
-            # trt 11 has no fp16 flag, precision comes from the onnx
-            fp16=fp16 and FLAGS.WEAK_TYPING,
+            # trt 11 has no fp16 flag and strongly typed builds take precision from the onnx
+            fp16=fp16 and FLAGS.WEAK_TYPING and not kwargs.get("strongly_typed", False),
             dla_core=dla_core,
             optimization_level=opt_level,
             verbose=verbose,
@@ -329,8 +329,8 @@ class PPOCRRecognizer(TextRecognizer, Model):
                     ),
                 ),
             ],
-            # trt 11 has no fp16 flag, precision comes from the onnx
-            fp16=fp16 and FLAGS.WEAK_TYPING,
+            # trt 11 has no fp16 flag and strongly typed builds take precision from the onnx
+            fp16=fp16 and FLAGS.WEAK_TYPING and not kwargs.get("strongly_typed", False),
             dla_core=dla_core,
             optimization_level=opt_level,
             verbose=verbose,

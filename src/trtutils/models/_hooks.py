@@ -108,28 +108,33 @@ def rtdetr_build_hook(
     }
 
 
-def depthwise_fp32_build_hook(*, onnx: Path | str, **_: Any) -> dict[str, Any]:  # noqa: ANN401
+def depthwise_fp32_build_hook(*, onnx: Path | str, **kwargs: Any) -> dict[str, Any]:  # noqa: ANN401
     """
     Build hook that forces FP32 for the depthwise convolutions.
 
     In FP16 the builder sometimes picks depthwise kernels that break the output (seen on
     TensorRT 10.15, RTX 5080): YOLOv10 loses large objects in about one build in seven,
     YOLOv13 detects nothing in about one in fifty. Depthwise convolutions are cheap, so
-    FP32 costs little.
+    FP32 costs little. A strongly typed build returns no overrides: those networks take
+    precision from the ONNX graph, and ``build_engine`` rejects layer precision in that mode.
 
     Parameters
     ----------
     onnx : Path | str
         Path to the ONNX model.
+    **kwargs : Any
+        Extra arguments from ``Model.build``. ``strongly_typed`` is read here and still
+        forwarded, because it is not a named parameter of this hook.
 
     Returns
     -------
     dict[str, Any]
-        Build engine overrides containing the layer_precision list.
+        Build engine overrides containing the layer_precision list, or an empty dict.
 
     """
+    # unnamed so Model.build does not consume strongly_typed before build_engine sees it;
     # trt 11 has no per-layer precision, the build is FP32 from the onnx
-    if not FLAGS.WEAK_TYPING:
+    if kwargs.get("strongly_typed") or not FLAGS.WEAK_TYPING:
         return {}
     network, _, _, _ = read_onnx(onnx)
     layer_precision = []
