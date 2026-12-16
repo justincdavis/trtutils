@@ -209,12 +209,6 @@ Fixed
 * ``register_jit`` functions run Numba-compiled (the ``jit`` extra had no effect). ``JIT``,
   ``NVTX`` and ``LOG.with_level`` / ``LOG.suppress`` restore the prior state when nested, and the
   logger level alone decides what is emitted
-* ``CUDAPreprocessor`` with non-default ``threads`` writes the whole output (the SST kernels
-  now always run 32x32 blocks; ``threads`` applies to the resize kernels)
-* ``build_engine`` with the global timing cache no longer fails on Windows after the build.
-  ``identify_quantize_speedups_by_layer`` deletes its temporary engines and timing cache
-* NVRTC compile errors include the compiler log, and each compile frees its NVRTC program.
-  A failed CUDA graph capture warns and disables graphs instead of raising ``UnboundLocalError``
 
 Removed
 ^^^^^^^
