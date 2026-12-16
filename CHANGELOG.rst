@@ -209,6 +209,8 @@ Fixed
 * ``register_jit`` functions run Numba-compiled (the ``jit`` extra had no effect). ``JIT``,
   ``NVTX`` and ``LOG.with_level`` / ``LOG.suppress`` restore the prior state when nested, and the
   logger level alone decides what is emitted
+* AxoNN ``build_engine`` finds schedules slower than GPU-only; it fell back to GPU-only when
+  only such a schedule met the energy target
 
 Removed
 ^^^^^^^

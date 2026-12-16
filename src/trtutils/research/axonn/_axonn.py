@@ -300,14 +300,18 @@ def _solve(
     if verbose:
         LOG.info(f"Solving for {n} layers with energy target {energy_target_mj:.2f}mJ")
 
-    # time bounds for binary search
-    gpu_time = sum(c.gpu_time_ms for c in costs.values())
+    # time bounds for binary search, the max covers slower DLA layers and every transition
     min_time = 0.0
+    max_time = 0.0
     for layer in layers:
         cost = costs[layer.index]
         gpu_t = cost.gpu_time_ms
         dla_t = cost.dla_time_ms if cost.dla_time_ms is not None else gpu_t
         min_time += min(gpu_t, dla_t)
+        max_time += max(gpu_t, dla_t)
+    for i in range(n - 1):
+        tensor_mb = layers[i].output_tensor_size / (1024 * 1024)
+        max_time += tc.time_base_ms + tensor_mb * tc.time_per_mb
 
     def _check_feasible(time_budget: float) -> Schedule | None:
         solver = Solver()
@@ -366,18 +370,18 @@ def _solve(
         return schedule
 
     if verbose:
-        LOG.info(f"Time bounds: [{min_time:.4f}, {gpu_time:.4f}] ms")
+        LOG.info(f"Time bounds: [{min_time:.4f}, {max_time:.4f}] ms")
         LOG.info("Running binary search with Z3 satisfiability checks...")
 
     # initial feasibility check at upper bound
-    best = _check_feasible(gpu_time)
+    best = _check_feasible(max_time)
     if best is None:
         if verbose:
             LOG.warning("No feasible schedule found within energy constraint")
         return None
 
     # binary search to minimize time
-    lo, hi = min_time, gpu_time
+    lo, hi = min_time, max_time
     for iteration in range(30):
         if hi - lo < search_tolerance:
             break
