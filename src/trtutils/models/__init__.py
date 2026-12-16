@@ -168,6 +168,24 @@ Classes
     Alias for the Classifier class with args preset for YOLOv11-Cls.
 :class:`YOLOv26Cls`
     Alias for the Classifier class with args preset for YOLOv26-Cls.
+:class:`SAMEncoder`
+    Alias for the ImageEncoder class with args preset for the SAM (ViT-B, ViT-L) encoders.
+:class:`SAMDecoder`
+    Alias for the MaskDecoder class with args preset for the SAM (ViT-B, ViT-L) decoders.
+:class:`SAM`
+    Alias for the PromptableSegmenter class combining a SAMEncoder and a SAMDecoder.
+:class:`SAM2Encoder`
+    Alias for the ImageEncoder class with args preset for the SAM 2.1 (Hiera) encoders.
+:class:`SAM2Decoder`
+    Alias for the MaskDecoder class with args preset for the SAM 2.1 (Hiera) decoders.
+:class:`SAM2`
+    Alias for the PromptableSegmenter class combining a SAM2Encoder and a SAM2Decoder.
+:class:`MobileSAMEncoder`
+    Alias for the ImageEncoder class with args preset for the MobileSAM (TinyViT) encoder.
+:class:`MobileSAMDecoder`
+    Alias for the MaskDecoder class with args preset for the MobileSAM decoder.
+:class:`MobileSAM`
+    Alias for the PromptableSegmenter class combining a MobileSAMEncoder and a MobileSAMDecoder.
 
 """
 

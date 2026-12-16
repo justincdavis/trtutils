@@ -22,7 +22,7 @@ def create_stream(*, non_blocking: bool = False) -> cudart.cudaStream_t:
 
     Parameters
     ----------
-    non_blocking : bool
+    non_blocking : bool, optional
         Create the stream with ``cudaStreamNonBlocking``: work on it does not
         wait for, or hold up, synchronous calls on the legacy default stream
         (``Buffer.copy()`` without a stream, ``memcpy_host_to_device``, ...).
@@ -60,12 +60,12 @@ def destroy_stream(stream: cudart.cudaStream_t) -> None:
 
 def stream_synchronize(stream: cudart.cudaStream_t) -> None:
     """
-    Copy a numpy array to a device pointer with error checking.
+    Block until all work queued on a CUDA stream has finished.
 
     Parameters
     ----------
     stream : cudart.cudaStream_t
-        The stream to synchronize calls for.
+        The stream to synchronize.
 
     """
     if FLAGS.NVTX_ENABLED:

@@ -218,7 +218,10 @@ class ImageBatcher(AbstractBatcher):
             The ordering of data elements expected by the network.
             Options are: ['NCHW', 'NHWC'], default is 'NCHW'
         max_images : int, optional
-            Optionally, specify the maximum number of images to calibrate with
+            Optionally, specify the maximum number of images to calibrate with.
+            Must be greater than 1. A trailing group of fewer than batch_size
+            images is dropped. Only .jpg, .jpeg and .png files directly in
+            image_dir are used, in sorted order.
         resize_method : str, optional
             The method by which to resize the images
             Options are: ['letterbox', 'linear'], default is 'letterbox'
@@ -247,11 +250,14 @@ class ImageBatcher(AbstractBatcher):
         NotADirectoryError
             If the input_dir is a file
         ValueError
-            If the max_images is set less than one
+            If the max_images is set to 1 or less
         ValueError
             If no images could be found in the input_dir
         ValueError
-            If no valid batches could be formed
+            If no valid batches could be formed (fewer images than batch_size)
+        ValueError
+            If resize_method or order is not one of the valid options, or the low
+            value of input_scale is not less than the high value
         ValueError
             If only one of mean and std is given
 
@@ -518,6 +524,10 @@ class SyntheticBatcher(AbstractBatcher):
             If num_batches is less than one
         ValueError
             If order is not one of the valid options
+
+        Notes
+        -----
+        Each batch is new uniform random data, cast to ``dtype`` from float32.
 
         """
         self._verbose = verbose

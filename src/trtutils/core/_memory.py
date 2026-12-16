@@ -149,7 +149,7 @@ def memcpy_host_to_device_staged_async(
         Pinned host memory of at least ``host_arr.nbytes`` bytes.
     stream : cudart.cudaStream_t
         The stream to utilize.
-    chunk : int
+    chunk : int, optional
         Bytes per chunk. Default is a quarter of a 1080p frame.
 
     """
@@ -375,11 +375,12 @@ def allocate_pinned_memory(
         If not provided, the array will be 1D.
     unified_mem : bool, optional
         If True, use cudaHostAllocMapped to take advantage of unified memory.
+        By default None, which allocates with cudaHostAllocDefault.
 
     Returns
     -------
     np.ndarray
-        A numpy array backed by pinned memory.
+        A numpy array backed by pinned memory. Free it with cuda_host_free.
 
     """
     if FLAGS.NVTX_ENABLED:
@@ -437,19 +438,20 @@ def allocate_managed_memory(
     stream: cudart.cudaStream_t | None = None,
 ) -> int:
     """
-    Allocate managed memory.
+    Allocate CUDA managed (unified) memory, accessible from the host and the device.
 
     Parameters
     ----------
     nbytes : int
         The number of bytes to allocate.
     stream : cudart.cudaStream_t, optional
-        The stream to utilize.
+        If given, the allocation is also attached to this stream.
+        By default None, which only attaches it globally.
 
     Returns
     -------
     int
-        The pointer to the allocated memory.
+        The pointer to the allocated memory. Free it with cuda_free.
 
     """
     if FLAGS.NVTX_ENABLED:
@@ -485,8 +487,8 @@ def cuda_host_free(host_ptr: int | np.ndarray) -> None:
 
     Parameters
     ----------
-    host_ptr : int
-        The host pointer to free.
+    host_ptr : int | np.ndarray
+        The host pointer to free, or a numpy array allocated by allocate_pinned_memory.
 
     """
     if isinstance(host_ptr, np.ndarray):

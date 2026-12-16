@@ -25,7 +25,7 @@ Submodules
 
 Classes
 -------
-:class:`Classifer`
+:class:`Classifier`
     Wrapper around classification models.
 :class:`DepthEstimator`
     Wrapper around depth estimation models.

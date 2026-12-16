@@ -16,7 +16,7 @@ def create_context(device: int = 0) -> cuda.CUcontext:
 
     Parameters
     ----------
-    device : int
+    device : int, optional
         The device to make a context for. By default 0.
 
     Returns
@@ -33,7 +33,7 @@ def create_context(device: int = 0) -> cuda.CUcontext:
 
 def destroy_context(context: cuda.CUcontext) -> None:
     """
-    Destory a CUDA context.
+    Destroy a CUDA context.
 
     Parameters
     ----------

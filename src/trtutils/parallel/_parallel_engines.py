@@ -23,7 +23,12 @@ if TYPE_CHECKING:
 
 
 class ParallelTRTEngines:
-    """Handle many TRTEngines in parallel."""
+    """
+    Run many TRTEngines in parallel, each in its own thread.
+
+    Inputs are submitted to all engines with :meth:`submit` and the outputs of
+    all engines are collected with :meth:`retrieve`.
+    """
 
     def __init__(
         self: Self,
@@ -49,11 +54,14 @@ class ParallelTRTEngines:
             - A TRTEngine, Path, or str
             - A 2-tuple of (engine, dla_core)
             - A 3-tuple of (engine, dla_core, device)
-        warmup_iterations : int
+            The dla_core, device, warmup and cuda_graph settings only apply to
+            engines constructed from a path.
+        warmup_iterations : int, optional
             The number of iterations to perform warmup for.
             By default 5
         warmup : bool, optional
             Whether or not to run warmup iterations on the engines.
+            By default None, which lets TRTEngine decide (no warmup).
         cuda_graph : bool, optional
             Whether to enable CUDA graph capture on the underlying TRTEngines.
             Forwarded to each QueuedTRTEngine; only applies when an engine is
@@ -122,7 +130,7 @@ class ParallelTRTEngines:
         ----------
         inputs : list[list[Buffer]]
             The inputs to pass to the engines.
-            Should be a list of the same lenght of engines created.
+            Should be a list of the same length as the engines created.
 
         Raises
         ------
@@ -159,7 +167,8 @@ class ParallelTRTEngines:
         Parameters
         ----------
         timeout : float, optional
-            Timeout for waiting for data.
+            Timeout in seconds for waiting on each engine. By default None,
+            which waits until a result is available.
 
         Returns
         -------

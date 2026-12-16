@@ -23,7 +23,13 @@ if TYPE_CHECKING:
 
 
 class QueuedTRTEngine:
-    """Interact with TRTEngine over Thread and Queue."""
+    """
+    Run a TRTEngine in a background thread, fed and drained through queues.
+
+    :meth:`submit` returns immediately; :meth:`retrieve` returns the results in
+    submission order. The thread is a daemon, stopped with :meth:`stop` or when
+    the object is deleted.
+    """
 
     def __init__(
         self: Self,
@@ -40,9 +46,11 @@ class QueuedTRTEngine:
 
         Parameters
         ----------
-        engine : Path, str
-            The Path to the compiled TensorRT engine.
-        warmup_iterations : int
+        engine : TRTEngine | Path | str
+            An existing TRTEngine, or the Path to the compiled TensorRT engine.
+            With an existing TRTEngine, ``warmup_iterations``, ``dla_core``,
+            ``device``, ``warmup`` and ``cuda_graph`` are ignored.
+        warmup_iterations : int, optional
             The number of iterations to warmup the engine.
             By default 5
         dla_core : int, optional
@@ -52,7 +60,8 @@ class QueuedTRTEngine:
             The CUDA device index to use for this engine. Default is None,
             which uses the current device.
         warmup : bool, optional
-            Whether or not to perform warmup iterations.
+            Whether or not to perform warmup iterations. By default None,
+            which lets TRTEngine decide (no warmup).
         cuda_graph : bool, optional
             Whether to enable CUDA graph capture for the underlying TRTEngine.
             Forwarded to TRTEngine; only used when constructing a new engine
@@ -243,7 +252,8 @@ class QueuedTRTEngine:
         Parameters
         ----------
         timeout : float, optional
-            Timeout for waiting for data.
+            Timeout in seconds for waiting for data. By default None, which
+            waits until a result is available.
 
         Returns
         -------
@@ -271,7 +281,8 @@ class QueuedTRTEngine:
         Parameters
         ----------
         timeout : float, optional
-            Timeout for waiting for data.
+            Timeout in seconds for waiting for data. By default None, which
+            waits until a result is available.
 
         Returns
         -------

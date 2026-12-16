@@ -16,7 +16,7 @@ A high-level Python interface for TensorRT inference, providing a simple and uni
 - `Buffer` inputs on the host or the device; `Buffer.wrap` views NumPy, CuPy, and PyTorch arrays without copying
 - Image models in `trtutils.image`: `Detector`, `Classifier`, `Segmenter`, `PoseEstimator`, `OBBDetector`, `DepthEstimator`, `FeatureExtractor`, `SemanticSegmenter`, `HandInteractionDetector`, `ImageRestorer` (super-resolution), `OCR` (text detection plus recognition), and `PromptableSegmenter` (SAM-style masks from point and box prompts)
 - SAHI (sliced inference) for any detector, with `SAHI`
-- Preprocessing on the CPU, CUDA, TensorRT or a DLA (`preprocessor="cpu" | "cuda" | "trt" | "dla0" | "dla1"`), optionally resizing on the CPU first (`cpu_resize=True`), and CPU or CUDA postprocessing (`postprocessor="cpu" | "cuda"`)
+- Preprocessing on the CPU, CUDA, TensorRT or a DLA (`preprocessor="cpu" | "cuda" | "trt" | "dla0" | "dla1"`), optionally resizing on the CPU first (`cpu_resize=True`), antialiased downscaling like PIL / torchvision (`antialias=True`), and CPU or CUDA postprocessing (`postprocessor="cpu" | "cuda"`)
 - Pre-configured `trtutils.models` wrappers with `download()` and `build()`
 - `Model.build` reads the image size from the ONNX; `embed_sst=True` moves BGR-to-RGB, normalization, and layout into the engine, which then takes uint8 images
 - Model download and ONNX export with `trtutils download` or `Model.download()`
@@ -43,7 +43,7 @@ pip install "trtutils[cu11]"
 On Jetson devices, TensorRT is provided by Jetpack, so use the matching `jp5`,
 `jp6`, or `jp7` extra instead, which installs `cuda-python` only.
 
-`opencv-python` is a base dependency, installed with every extra.
+`opencv-python` and `jetsontools` (`>=1.0.0,<2.0.0`) are base dependencies, installed with every extra.
 
 Supported versions:
 
@@ -108,7 +108,7 @@ shape of the Buffers it is given and returns outputs of the matching shape.
 
 The task models in `trtutils.image` (`Detector`, `Classifier`, `Segmenter`,
 `PoseEstimator`, `OBBDetector`, `DepthEstimator`, `FeatureExtractor`, `SemanticSegmenter`,
-`HandInteractionDetector`, `ImageRestorer`, and `OCR`) bundle preprocessing and postprocessing around an engine:
+`HandInteractionDetector`, `ImageRestorer`, `OCR`, and `PromptableSegmenter`) bundle preprocessing and postprocessing around an engine:
 
 ```python
 import cv2

@@ -1,7 +1,7 @@
 # Copyright (c) 2024-2026 Justin Davis (davisjustin302@gmail.com)
 #
 # MIT License
-"""File showcasing the Detector class."""
+"""File showcasing the SAHI sliced inference wrapper."""
 
 from __future__ import annotations
 
@@ -49,6 +49,7 @@ def main() -> None:
     t1 = time.perf_counter()
     standalone_time = t1 - t0
 
+    # slice_size defaults to the detector input size, slice_overlap to (0.2, 0.2)
     sahi = SAHI(detector)
     t0 = time.perf_counter()
     sahi_bboxes: list[Detection] = sahi.end2end(img)

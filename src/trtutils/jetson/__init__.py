@@ -20,7 +20,7 @@ Functions
 :func:`benchmark_engines`
     A mirror of trtutils.benchmark_engines, but also measures energy usage.
 :func:`profile_engine`
-    A mirror of trtutils.inspect.profile_engine, but also measures per-layer energy usage.
+    A mirror of trtutils.profile_engine, but also measures per-layer energy usage.
 
 """
 

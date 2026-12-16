@@ -388,8 +388,9 @@ class ImageRestorer(ImageModel, ImageRestorerInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         sizes : list[tuple[int, int]], optional
             The (height, width) of each input image, to crop its restored image to
             ``scale`` times that size. By default None, which keeps the whole output.

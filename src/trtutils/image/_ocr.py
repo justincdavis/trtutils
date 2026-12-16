@@ -181,7 +181,7 @@ class TextDetector(ImageModel, TextDetectorInterface):
             Where to pre- and postprocess, 'cpu' or 'cuda'. 'cuda' resizes and normalizes
             uint8 BGR images on the GPU (exactly the CPU values), binarizes the probability
             map there and copies back only what the box extraction needs. Default is None,
-            which picks 'cuda'.
+            which picks 'cuda' when the engine outputs are float32, else 'cpu'.
         use_dilation : bool, optional
             Whether or not to dilate the binarized map before extracting boxes.
             By default None, which means no dilation.
@@ -356,8 +356,9 @@ class TextDetector(ImageModel, TextDetectorInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         ratios : list[tuple[float, float]]
             The rescale ratios used during preprocessing for each image.
         padding : list[tuple[float, float]]
@@ -913,7 +914,7 @@ class TextRecognizer(ImageModel, TextRecognizerInterface):
             on the GPU and copies back the best class and its probability per
             step, and enables :meth:`end2end_regions`, which crops and preprocesses
             text lines on the GPU (exactly the CPU values). Default is None, which
-            picks 'cuda'.
+            picks 'cuda' when the engine outputs are float32, else 'cpu'.
         use_space_char : bool, optional
             Whether or not the model has an extra trailing class for the space
             character. By default None, which means True.
@@ -1071,8 +1072,9 @@ class TextRecognizer(ImageModel, TextRecognizerInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         no_copy : bool, optional
             Unused, the results are always new arrays.
         verbose : bool, optional

@@ -208,8 +208,9 @@ class Classifier(ImageModel, ClassifierInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         no_copy : bool, optional
             If True, do not copy the data from the allocated
             memory. If the data is not copied, it WILL BE

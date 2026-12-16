@@ -12,6 +12,13 @@ Attributes
 :attribute:`IMAGE_PREPROC_IMAGENET` : Path
     The path to the ONNX model for ImageNet preprocessing.
 
+Functions
+---------
+:func:`build_image_preproc`
+    Build the TensorRT engine that scales and swaps a uint8 image to the network input.
+:func:`build_image_preproc_imagenet`
+    Build the TensorRT engine that does the same with ImageNet mean/std normalization.
+
 """
 
 from __future__ import annotations
@@ -37,7 +44,11 @@ def build_image_preproc(
     trt_version: str | None = None,
 ) -> Path:
     """
-    Build a image preproc TensorRT engine.
+    Build an image preprocessing TensorRT engine.
+
+    The engine takes a uint8 NHWC image plus ``scale`` and ``offset`` inputs, and returns
+    the scaled, channel-swapped, transposed (NCHW) float tensor. It supports any batch
+    from 1 to ``batch_size`` and is cached by name, so a repeat call reuses it.
 
     Parameters
     ----------

@@ -124,7 +124,7 @@ def download_model(  # noqa: C901, PLR0912
     directory : Path
         The directory to save the model and working files.
     opset : int, optional
-        The ONNX opset version to use.
+        The ONNX opset version to use. By default, 17.
     imgsz : int | tuple[int, int], optional
         The image size to use for the model: one int for a square image, or
         ``(height, width)``. Only exporters registered with ``hw=True`` accept a
@@ -305,7 +305,7 @@ def download(
     output : Path
         The path to save the model.
     opset : int, optional
-        The ONNX opset version to use.
+        The ONNX opset version to use. By default, 17.
     imgsz : int | tuple[int, int], optional
         The image size to use for the model: one int for a square image, or
         ``(height, width)``. Only exporters registered with ``hw=True`` accept a
@@ -344,8 +344,23 @@ def download(
     verbose : bool, optional
         Whether to print verbose output.
 
+    Raises
+    ------
+    ValueError
+        If the model is not supported, the batch is not positive, dynamic is
+        combined with a batch above 1 or make_static, imgsz is non-square and the
+        model's exporter only takes square sizes, or classes are given to a model that
+        does not take them or are empty, blank, repeated, or span lines.
+    TypeError
+        If classes is a single string instead of a sequence of names.
+    NotImplementedError
+        If batch > 1 or dynamic is requested from an exporter that cannot honor it.
+
     Notes
     -----
+    A model over 2GB keeps its weights in an external ``.data`` file, which is copied
+    next to ``output`` under its own name.
+
     Open-vocabulary models (YOLOE) also write their class names, one per line in class id
     order, next to the ONNX as ``output.with_suffix(".classes.txt")``. The names are fixed
     at export: other classes need a new export and a new engine.

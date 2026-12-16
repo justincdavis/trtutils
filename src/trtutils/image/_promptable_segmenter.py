@@ -108,7 +108,7 @@ class ImageEncoder(ImageModel, ImageEncoderInterface):
         output_schema : ImageEncoderOutputSchema, str, optional
             Manually specify the output schema instead of auto-detection.
             Can be an ImageEncoderOutputSchema enum value or a string matching
-            the enum name (e.g., "SAM"). By default None, which means the schema
+            the enum name ("SAM" or "SAM2"). By default None, which means the schema
             is detected from the engine's output names.
         dla_core : int, optional
             The DLA core to assign DLA layers of the engine to. Default is None.
@@ -136,8 +136,8 @@ class ImageEncoder(ImageModel, ImageEncoderInterface):
             Preprocessing and postprocessing run outside the graphs.
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
-            Where to postprocess, 'cpu' or 'cuda'. Default is None, which
-            keeps 'cpu' unless the task's CUDA postprocessor is the default.
+            Where to postprocess. Image encoders only have a CPU postprocessor, so
+            only 'cpu' (the default, None) is valid and 'cuda' raises a ValueError.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -209,7 +209,7 @@ class ImageEncoder(ImageModel, ImageEncoderInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
+        outputs : list[np.ndarray] | list[Buffer]
             The raw outputs from the engine to postprocess.
         no_copy : bool, optional
             If True, do not copy the data from the allocated
@@ -636,7 +636,7 @@ class MaskDecoder:
             The default is 10.
         input_schema : MaskDecoderInputSchema, str, optional
             Manually specify the input schema instead of auto-detection, as an enum
-            member or its name (e.g., "SAM"). By default None, which detects it
+            member or its name ("SAM" or "SAM2"). By default None, which detects it
             from the engine's input names.
         output_schema : MaskDecoderOutputSchema, str, optional
             Manually specify the output schema instead of auto-detection, as an enum

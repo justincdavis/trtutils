@@ -28,7 +28,21 @@ RT-DETRv3 models can be automatically downloaded and converted to ONNX format us
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
+The model class builds the engine with the build hooks its family needs. It also
+sets the input shapes and enables FP16 by default:
+
+.. code-block:: python
+
+    from trtutils.models import RTDETRv3
+
+    RTDETRv3.build("rtdetrv3_r18.onnx", "rtdetrv3_r18.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    RTDETRv3.build("rtdetrv3_r18.onnx", "rtdetrv3_r18_sst.engine", embed_sst=True)
+
+Building with the CLI or the builder directly skips those hooks, so prefer
+the model class where one exists. To build from the ONNX weights directly:
 
 .. code-block:: bash
 
@@ -43,7 +57,7 @@ Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
         --shape im_shape:1,2 \
         --shape scale_factor:1,2
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 
@@ -66,3 +80,26 @@ Alternatively, if you want to export the engine using the Python API:
         dla_core=0,  # Use DLA core 0
         shapes=[("image", (1, 3, 640, 640)), ("im_shape", (1, 2)), ("scale_factor", (1, 2))],
     )
+
+Running Inference
+-----------------
+
+The :py:class:`~trtutils.models.RTDETRv3` class provides a high-level interface
+for running RT-DETRv3 inference:
+
+.. code-block:: python
+
+    import cv2
+    from trtutils.models import RTDETRv3
+
+    # Load the RT-DETRv3 model
+    model = RTDETRv3("rtdetrv3_r18.engine")
+
+    # Read and process an image
+    img = cv2.imread("example.jpg")
+    detections = model.end2end(img)
+
+    # Print results
+    for bbox, confidence, class_id in detections:
+        print(f"Class: {class_id}, Confidence: {confidence}")
+        print(f"Bounding Box: {bbox}")

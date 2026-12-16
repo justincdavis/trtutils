@@ -41,7 +41,13 @@ def run_trtexec(
     Returns
     -------
     tuple[bool, str, str]
-        A tuple containing the following elements:  (success, stdout, stderr)
+        A tuple containing the following elements:  (success, stdout, stderr).
+        success is False when trtexec exits with a non-zero return code.
+
+    Raises
+    ------
+    FileNotFoundError
+        If trtexec_path is None and the trtexec binary cannot be found.
 
     """
     if trtexec_path is None:

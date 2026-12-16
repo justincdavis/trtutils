@@ -43,7 +43,12 @@ _POSTPROCESSORS = {
 
 
 class PoseEstimator(ImageModel, PoseEstimatorInterface):
-    """One-stage pose estimation models (YOLO-pose, RTMO) and face detectors (YuNet)."""
+    """
+    One-stage pose estimation models (YOLO-pose, RTMO) and face detectors (YuNet).
+
+    Results are :data:`~trtutils.image.types.Pose` tuples. YuNet faces have five landmarks
+    as keypoints.
+    """
 
     _OUTPUT_SCHEMA = PoseEstimatorOutputSchema
     _supports_pad = False
@@ -111,7 +116,8 @@ class PoseEstimator(ImageModel, PoseEstimatorInterface):
             By default, None, which means no normalization will be applied.
         output_schema : PoseEstimatorOutputSchema, str, optional
             Manually specify the output schema instead of auto-detection.
-            Can be a PoseEstimatorOutputSchema value or a string matching its name (e.g., "YOLO").
+            Can be a PoseEstimatorOutputSchema value or a string matching its name
+            ("YOLO", "RTMO" or "YUNET").
             By default None, which means the schema will be auto-detected from
             the engine's output names.
         dla_core : int, optional
@@ -134,10 +140,15 @@ class PoseEstimator(ImageModel, PoseEstimatorInterface):
             By default None, which means the default host allocation will be used.
         cuda_graph : bool, optional
             Whether or not to enable CUDA graph capture for optimized execution.
+            When enabled, the engine records a CUDA graph for each input
+            configuration (batch size, resolution, input buffers) once it
+            repeats and replays it afterwards, for run() and end2end() alike.
+            Preprocessing and postprocessing run outside the graphs.
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
-            Where to postprocess, 'cpu' or 'cuda'. Default is None, which
-            keeps 'cpu' unless the task's CUDA postprocessor is the default.
+            Where to postprocess, 'cpu' or 'cuda'. Default is None, which picks 'cuda'
+            for the YOLO output schema and 'cpu' otherwise. 'cuda' only supports the
+            YOLO schema with float32 outputs, other engines raise a ValueError.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -232,8 +243,9 @@ class PoseEstimator(ImageModel, PoseEstimatorInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         ratios : list[tuple[float, float]]
             The rescale ratios used during preprocessing for each image.
         padding : list[tuple[float, float]]
@@ -253,7 +265,7 @@ class PoseEstimator(ImageModel, PoseEstimatorInterface):
         -------
         list[list[np.ndarray]]
             The postprocessed outputs per image, each containing
-            [bboxes, scores, class_ids, keypoints].
+            [bboxes (N, 4), scores (N,), class_ids (N,), keypoints (N, K, 3)].
 
         """
         del no_copy  # results are always new arrays

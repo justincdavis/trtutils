@@ -29,7 +29,21 @@ DEIM models can be automatically downloaded and converted to ONNX format using t
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
+The model class builds the engine with the build hooks its family needs. It also
+sets the input shapes and enables FP16 by default:
+
+.. code-block:: python
+
+    from trtutils.models import DEIM
+
+    DEIM.build("deim_dfine_n.onnx", "deim_dfine_n.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    DEIM.build("deim_dfine_n.onnx", "deim_dfine_n_sst.engine", embed_sst=True)
+
+Building with the CLI or the builder directly skips those hooks, so prefer
+the model class where one exists. To build from the ONNX weights directly:
 
 .. code-block:: bash
 
@@ -43,7 +57,7 @@ Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
         --shape images:1,3,640,640 \
         --shape orig_target_sizes:1,2
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 

@@ -28,6 +28,7 @@ Optional but recommended:
    RT-DETRv1 Tutorial <rtdetrv1>
    RT-DETRv2 Tutorial <rtdetrv2>
    RT-DETRv3 Tutorial <rtdetrv3>
+   RT-DETRv4 Tutorial <rtdetrv4>
    D-FINE Tutorial <dfine>
    DEIM Tutorial <deim>
    DEIMv2 Tutorial <deimv2>
@@ -74,12 +75,11 @@ Each RT-DETR variant has unique requirements:
 
 - **RT-DETRv1**: Direct end-to-end ONNX export
   - Simple conversion process
-  - Good DLA compatibility
+  - Includes the Ultralytics RT-DETR-L and X exports (``rtdetrv1_lu``, ``rtdetrv1_xu``)
   - Apache-2.0 licensed
 
 - **RT-DETRv2**: Direct end-to-end ONNX export
   - Similar to RT-DETRv1 with improvements
-  - Good DLA compatibility
   - Apache-2.0 licensed
 
 - **RT-DETRv3**: PaddlePaddle-based conversion
@@ -87,24 +87,24 @@ Each RT-DETR variant has unique requirements:
   - Limited opset support (max 16)
   - Apache-2.0 licensed
 
+- **RT-DETRv4**: Further RT-DETR variants (s, m, l, x)
+  - Requires its build hooks, so build with ``RTDETRv4.build``
+  - Apache-2.0 licensed
+
 - **D-FINE**: Direct end-to-end ONNX export
   - High performance detection
-  - Good DLA compatibility
   - Apache-2.0 licensed
 
 - **DEIM**: Direct end-to-end ONNX export
   - Efficient detection model
-  - Good DLA compatibility
   - Apache-2.0 licensed
 
 - **DEIMv2**: Direct end-to-end ONNX export
   - Improved version of DEIM
-  - Good DLA compatibility
-  - Apache-2.0 licensed
+  - Non-commercial license; imgsz 320 for deimv2_atto, 416 for deimv2_femto, 640 for the rest
 
 - **RF-DETR**: Direct end-to-end ONNX export
   - Roboflow's DETR implementation
-  - Good DLA compatibility
   - Apache-2.0 licensed
 
 For detailed instructions specific to each model, see the individual tutorials.
@@ -114,7 +114,7 @@ Getting Started
 
 1. Choose the RT-DETR variant that best suits your needs
 2. Use the trtutils CLI to download and convert models to ONNX
-3. Build the TensorRT engine using the provided scripts
+3. Build the TensorRT engine with the model class ``build`` method
 4. Use the appropriate model class for inference
 5. Optimize performance using the advanced features
 

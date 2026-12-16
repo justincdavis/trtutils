@@ -41,7 +41,13 @@ if TYPE_CHECKING:
 
 
 class Detector(ImageModel, DetectorInterface):
-    """Implementation of object detectors."""
+    """
+    Implementation of object detectors.
+
+    Supports YOLO (EfficientNMS and YOLOv10 exports) and DETR-family exports, the input and
+    output schemas are auto-detected from the engine. Results are
+    :data:`~trtutils.image.types.Detection` tuples.
+    """
 
     _OUTPUT_SCHEMA = OutputSchema
     _supports_pad = False
@@ -101,6 +107,7 @@ class Detector(ImageModel, DetectorInterface):
         resize_method : str
             The type of resize algorithm to use.
             The options are ['letterbox', 'linear', 'center_crop'], default is 'letterbox'.
+            'pad' is rejected, as boxes cannot be mapped back from it.
         conf_thres : float, optional
             The confidence threshold above which to generate detections.
             By default 0.1
@@ -122,7 +129,8 @@ class Detector(ImageModel, DetectorInterface):
         output_schema : OutputSchema, str, optional
             Manually specify the output schema instead of auto-detection.
             Can be an OutputSchema enum value or a string matching the enum name
-            (e.g., "EFFICIENT_NMS", "YOLO_V10", "DETR", "RF_DETR").
+            (e.g., "EFFICIENT_NMS", "EFFICIENT_NMS_2", "YOLO_V10", "DETR", "DETR_LBS",
+            "RF_DETR", "RT_DETR_V3").
             By default None, which means the schema will be auto-detected from
             the engine's output names.
         dla_core : int, optional
@@ -152,7 +160,9 @@ class Detector(ImageModel, DetectorInterface):
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
             Where to postprocess, 'cpu' or 'cuda'. Default is None, which
-            keeps 'cpu' unless the task's CUDA postprocessor is the default.
+            uses 'cpu' for a Detector. 'cuda' is opt-in and only supports the YOLO_V10,
+            EFFICIENT_NMS and EFFICIENT_NMS_2 output schemas with float32 boxes
+            and scores, other engines raise a ValueError.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -180,7 +190,9 @@ class Detector(ImageModel, DetectorInterface):
         Raises
         ------
         ValueError
-            If an input or output schema string is invalid.
+            If an input or output schema string is invalid or does not match the engine,
+            the resize method is 'pad', or the CUDA postprocessor is requested for an
+            engine it does not support.
 
         """
         # stored for _configure_model, which runs during the parent init
@@ -293,8 +305,9 @@ class Detector(ImageModel, DetectorInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         ratios : list[tuple[float, float]]
             The rescale ratios used during preprocessing for each image.
         padding : list[tuple[float, float]]

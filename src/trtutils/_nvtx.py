@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 def enable_nvtx() -> None:
-    """Enable trtutils NVTX profiling."""
+    """Enable trtutils NVTX profiling ranges inside engines and models."""
     FLAGS.NVTX_ENABLED = True
 
 
@@ -26,7 +26,18 @@ def disable_nvtx() -> None:
 
 
 class NVTX:
-    """Context manager and static helpers for trtutils NVTX profiling."""
+    """
+    Context manager that opens a named NVTX range and enables trtutils NVTX profiling.
+
+    NVTX profiling is enabled inside the block and, on exit, disabled again only if it was
+    off before entering.
+
+    Examples
+    --------
+    >>> with NVTX("my scope"):
+    ...     engine.execute(inputs)
+
+    """
 
     def __init__(self: Self, name: str) -> None:
         """

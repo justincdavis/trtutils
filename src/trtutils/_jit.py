@@ -106,7 +106,11 @@ def register_jit(
 
 
 def enable_jit() -> None:
-    """Enable just-in-time compilation using Numba for some functions."""
+    """
+    Enable just-in-time compilation using Numba for functions registered with register_jit.
+
+    Warns once if Numba is not installed; functions then keep running as plain Python.
+    """
     FLAGS.JIT = True
     LOG.info("ENABLED JIT")
 
@@ -122,6 +126,19 @@ def disable_jit() -> None:
 
 
 class _JIT:
+    """
+    Context manager that enables JIT compilation inside its block.
+
+    On exit JIT is disabled again only if it was off before entering. Nesting is supported.
+    Exposed as :obj:`trtutils.JIT`.
+
+    Examples
+    --------
+    >>> with trtutils.JIT:
+    ...     run_jit_enabled_code()
+
+    """
+
     def __init__(self: Self) -> None:
         self._was_on: list[bool] = []
 

@@ -101,6 +101,7 @@ class HandInteractionDetector(ImageModel, HandInteractionDetectorInterface):
         resize_method : str
             The type of resize algorithm to use.
             The options are ['letterbox', 'linear', 'center_crop'], default is 'letterbox'.
+            'pad' is rejected, as boxes cannot be mapped back from it.
         conf_thres : float
             The confidence threshold used to filter candidate boxes and as
             the NMS score threshold. By default 0.3.
@@ -152,7 +153,8 @@ class HandInteractionDetector(ImageModel, HandInteractionDetectorInterface):
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
             Where to postprocess, 'cpu' or 'cuda'. Default is None, which
-            keeps 'cpu' unless the task's CUDA postprocessor is the default.
+            uses 'cpu'; 'cuda' is opt-in and needs float32 boxes, scores and pair
+            probabilities, else a ValueError is raised.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -242,8 +244,9 @@ class HandInteractionDetector(ImageModel, HandInteractionDetectorInterface):
 
         Parameters
         ----------
-        outputs : list[np.ndarray]
-            The raw outputs from the engine to postprocess.
+        outputs : list[np.ndarray] | list[Buffer]
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         ratios : list[tuple[float, float]]
             The rescale ratios used during preprocessing for each image.
         padding : list[tuple[float, float]]

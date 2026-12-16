@@ -141,10 +141,10 @@ class DLAPreprocessor(ImagePreprocessor):
         stream : cudart.cudaStream_t, optional
             The CUDA stream to use for preprocessing execution.
             If not provided, the preprocessor will use its own stream.
-        tag : str
+        tag : str, optional
             The tag to prefix to all logging statements made.
-            By default, 'DLAPreprocessor'
-            If used within a model class, will be the model tag.
+            By default None, which tags 'DLAPreprocessor'; a tag is
+            prefixed to it. If used within a model class, will be the model tag.
         dla_core : int
             The DLA core to run on. Default is 0.
         pagelocked_mem : bool, optional

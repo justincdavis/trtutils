@@ -24,6 +24,21 @@ if TYPE_CHECKING:
 
 @dataclass
 class JetsonBenchmarkResult:
+    """
+    The results of benchmarking a TRTEngine on a Jetson device.
+
+    Attributes
+    ----------
+    latency : Metric
+        The per-execution latency statistics, in seconds.
+    power_draw : Metric
+        The total power draw (tegrastats ``VDD_TOTAL``) samples captured during execution.
+    energy : Metric
+        The energy of each execution that had at least one tegrastats sample: its mean
+        power draw times its latency.
+
+    """
+
     latency: Metric
     power_draw: Metric
     energy: Metric
@@ -132,7 +147,7 @@ def benchmark_engine(
         Default is False. Leave False for engines with DLA layers, as DLA
         does not support CUDA graphs.
     verbose : bool, optional
-        Whether ot not to output additional information to stdout.
+        Whether or not to output additional information to stdout.
         Default None/False.
 
     Returns
@@ -221,12 +236,13 @@ def benchmark_engines(
     verbose: bool | None = None,
 ) -> list[JetsonBenchmarkResult]:
     """
-    Benchmark a TensorRT engine.
+    Benchmark TensorRT engines on a Jetson device, one by one or in parallel.
 
     Parameters
     ----------
     engines : Sequence[TRTEngine | Path | str | tuple[TRTEngine | Path | str, int]]
-        The engines to benchmark as paths to the engine files.
+        The engines to benchmark. Each element can be a TRTEngine, Path, str, or
+        a 2-tuple of (engine, dla_core).
     iterations : int, optional
         The number of iterations to run the benchmark for, by default 1000.
     warmup_iterations : int, optional
@@ -248,14 +264,15 @@ def benchmark_engines(
         Will execute the engines in lockstep.
         If None, will benchmark each engine individually.
     verbose : bool, optional
-        Whether ot not to output additional information to stdout.
+        Whether or not to output additional information to stdout.
         Default None/False.
 
     Returns
     -------
     list[JetsonBenchmarkResult]
         A list of dataclasses containing the results of the benchmark.
-        If parallel was True, will only contain one item.
+        If parallel was True, will only contain one item: the measurements of each
+        lockstep step across all engines.
 
     Raises
     ------

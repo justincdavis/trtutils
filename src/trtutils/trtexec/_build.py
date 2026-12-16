@@ -44,8 +44,9 @@ def build_engine(  # noqa: C901, PLR0912, PLR0915
         The path to save the built engine to.
     use_dla_core : int, optional
         The DLA core to use for building the engine, by default None.
-        The DLA core should be either 0 or 1 if specified.
-    shapes : tuple[tuple[int, ...], ...], optional
+        The DLA core should be either 0 or 1 if specified, and the DLA SRAM pool
+        is set to 1 MiB.
+    shapes : Sequence[tuple[str, tuple[int, ...]]], optional
         The input shapes to use for the engine, by default None.
         If provided, the engine will be built with these input shapes.
         The name of the input must also be defined.
@@ -71,7 +72,8 @@ def build_engine(  # noqa: C901, PLR0912, PLR0915
     Returns
     -------
     bool
-        Whether the engine was built successfully.
+        Whether the engine was built successfully, i.e. trtexec exited without error.
+        A failure is logged rather than raised.
 
     Raises
     ------
@@ -87,6 +89,8 @@ def build_engine(  # noqa: C901, PLR0912, PLR0915
         If the command generation failed.
     TypeError
         If the input shapes are not integers.
+    FileNotFoundError
+        If the weight file is not found, or the trtexec binary cannot be found.
 
     """
     if not weights.exists():

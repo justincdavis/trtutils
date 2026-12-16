@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 
 from trtutils import set_log_level
-from trtutils.image import Detector
+from trtutils.image import Detector, draw_bboxes
 
 
 def main() -> None:
@@ -34,6 +34,8 @@ def main() -> None:
         raise FileNotFoundError(err_msg)
 
     for engine in engines:
+        # preprocessor is 'cpu', 'cuda', 'trt', 'dla0', or 'dla1'
+        # postprocessor is 'cpu' (default) or 'cuda' (YOLO-v10 and EfficientNMS engines only)
         detector = Detector(engine, warmup=True, preprocessor="cuda")
         print(detector.name)
 
@@ -56,6 +58,21 @@ def main() -> None:
         t1 = time.perf_counter()
 
         print(f"END2END: bboxes: {len(bboxes)}, in {round((t1 - t0) * 1000.0, 2)}")
+
+        # a list of images is a batch, a single image returns one list of detections
+        # (the engine must be built with a batch size of at least 2 for a batch of 2)
+        if detector.batch_size > 1:
+            batch = detector.end2end([img, img])
+            print(f"BATCH: bboxes per image: {[len(dets) for dets in batch]}")
+
+        # draw_bboxes draws in place on the image
+        canvas = draw_bboxes(
+            img.copy(),
+            [bbox for bbox, _, _ in bboxes],
+            scores=[score for _, score, _ in bboxes],
+            classes=[cls for _, _, cls in bboxes],
+        )
+        cv2.imwrite(f"{engine.stem}_detections.jpg", canvas)
 
         del detector
 

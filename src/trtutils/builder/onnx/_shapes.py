@@ -117,9 +117,11 @@ def get_onnx_output(onnx_path: Path) -> tuple[str, tuple[int, ...]]:
 
 def make_onnx_static(onnx_path: Path) -> None:
     """
-    Set any dynamic dimensions in the ONNX model to 1 (batch size).
+    Set every dynamic dimension of the ONNX model's inputs to 1.
 
-    Modifies the ONNX file in-place if any dynamic dimensions are found.
+    Modifies the ONNX file in-place if any dynamic dimensions are found. Only graph
+    inputs are changed, and any dimension without a positive value (symbolic or
+    unknown) becomes 1, not only the batch dimension.
 
     Parameters
     ----------

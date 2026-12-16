@@ -84,6 +84,7 @@ class OBBDetector(ImageModel, OBBDetectorInterface):
         resize_method : str
             The type of resize algorithm to use.
             The options are ['letterbox', 'linear', 'center_crop'], default is 'letterbox'.
+            'pad' is rejected, as boxes cannot be mapped back from it.
         conf_thres : float, optional
             The confidence threshold above which to keep results.
             By default 0.1
@@ -122,11 +123,15 @@ class OBBDetector(ImageModel, OBBDetectorInterface):
             By default None, which means the default host allocation will be used.
         cuda_graph : bool, optional
             Whether or not to enable CUDA graph capture for optimized execution.
+            When enabled, the engine records a CUDA graph for each input
+            configuration (batch size, resolution, input buffers) once it
+            repeats and replays it afterwards, for run() and end2end() alike.
+            Preprocessing and postprocessing run outside the graphs.
             Only effective with async_v3 backend. Default is True.
         postprocessor : str, optional
             Where to postprocess, 'cpu' or 'cuda'. 'cuda' decodes oriented boxes
             on the GPU and copies back only the final results. Default is None,
-            which picks 'cuda'.
+            which picks 'cuda' when the engine outputs are float32, else 'cpu'.
         cpu_resize : bool, optional
             Whether to resize images on the CPU and leave the rest of the
             preprocessing to the preprocessor. Default is None, which resizes on
@@ -216,7 +221,8 @@ class OBBDetector(ImageModel, OBBDetectorInterface):
         Parameters
         ----------
         outputs : list[np.ndarray] | list[Buffer]
-            The raw outputs from the engine to postprocess.
+            The raw outputs from the engine to postprocess, device Buffers
+            when the postprocessor is 'cuda'.
         ratios : list[tuple[float, float]]
             The rescale ratios used during preprocessing for each image.
         padding : list[tuple[float, float]]
@@ -236,7 +242,8 @@ class OBBDetector(ImageModel, OBBDetectorInterface):
         -------
         list[list[np.ndarray]]
             The postprocessed outputs per image, each containing
-            [bboxes, scores, class_ids, rboxes].
+            [bboxes (N, 4), scores (N,), class_ids (N,), rboxes (N, 5)], where rboxes are
+            (cx, cy, w, h, angle) and bboxes their enclosing axis-aligned boxes.
 
         """
         del no_copy  # results are always new arrays

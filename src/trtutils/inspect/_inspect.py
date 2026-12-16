@@ -49,12 +49,22 @@ def inspect_engine(
     engine : Path | str | trt.ICudaEngine
         Path to the TensorRT engine file or an already loaded engine
     verbose : bool | None, optional
-        Whether to print verbose output, by default None
+        Whether to log the engine information, by default None
 
     Returns
     -------
     tuple[int, int, list[tuple[str, tuple[int, ...], trt.DataType, trt.TensorFormat]], list[tuple[str, tuple[int, ...], trt.DataType, trt.TensorFormat]]]
-        The size in bytes of the engine, the max batch size, and two lists of input and output tensors
+        The device memory size of the engine in bytes, the max batch size (the batch
+        dim of the first input, the max of its first profile when dynamic), and two lists
+        of input and output tensors as (name, shape, dtype, format). Dynamic dimensions
+        are reported as -1 in the shapes.
+
+    Raises
+    ------
+    FileNotFoundError
+        If a path is given and the engine file does not exist.
+    RuntimeError
+        If a path is given and the engine cannot be deserialized.
 
     """
     loaded = False

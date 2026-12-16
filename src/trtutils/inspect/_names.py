@@ -17,8 +17,8 @@ def get_engine_names(
 
     Parameters
     ----------
-    engine : Path | str | trt.ICudaEngine
-        Path to the TensorRT engine file or an already loaded engine
+    engine : TRTEngine | Path | str
+        Path to the TensorRT engine file or an already loaded TRTEngine.
 
     Returns
     -------

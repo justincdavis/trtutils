@@ -2,9 +2,9 @@
 #
 # MIT License
 """
-Implementations comability wrappers for the SAHI library.
+Compatibility wrappers for the SAHI library.
 
-Clasess
+Classes
 -------
 :class:`TRTDetectionModel`
     A wrapper to use for SAHI's DetectionModel.

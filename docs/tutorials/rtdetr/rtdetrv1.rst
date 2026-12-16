@@ -19,7 +19,8 @@ RT-DETRv1 models can be automatically downloaded and converted to ONNX format us
 .. code-block:: bash
 
     # Download and convert RT-DETRv1 models to ONNX
-    # Available models: rtdetrv1_r18, rtdetrv1_r50, rtdetrv1_r101
+    # Available models: rtdetrv1_r18, rtdetrv1_r34, rtdetrv1_r50m, rtdetrv1_r50, rtdetrv1_r101,
+    #                   rtdetrv1_lu, rtdetrv1_xu (Ultralytics RT-DETR-L and X)
     $ python3 -m trtutils download --model rtdetrv1_r18 --output rtdetrv1_r18.onnx --imgsz 640 --opset 17
 
     # For other RT-DETRv1 variants
@@ -28,7 +29,21 @@ RT-DETRv1 models can be automatically downloaded and converted to ONNX format us
 Building TensorRT Engine
 ------------------------
 
-Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
+The model class builds the engine with the build hooks its family needs. It also
+sets the input shapes and enables FP16 by default:
+
+.. code-block:: python
+
+    from trtutils.models import RTDETRv1
+
+    RTDETRv1.build("rtdetrv1_r18.onnx", "rtdetrv1_r18.engine")
+
+    # embed_sst=True moves the BGR-to-RGB swap, normalization, and layout
+    # conversion into the engine, which then takes uint8 HWC images
+    RTDETRv1.build("rtdetrv1_r18.onnx", "rtdetrv1_r18_sst.engine", embed_sst=True)
+
+Building with the CLI or the builder directly skips those hooks, so prefer
+the model class where one exists. To build from the ONNX weights directly:
 
 .. code-block:: bash
 
@@ -42,7 +57,7 @@ Once you have the ONNX weights, you can build a TensorRT engine using trtutils:
         --shape images:1,3,640,640 \
         --shape orig_target_sizes:1,2
 
-Alternatively, if you want to export the engine using the Python API:
+Or call the builder directly:
 
 .. code-block:: python
 
@@ -65,3 +80,26 @@ Alternatively, if you want to export the engine using the Python API:
         dla_core=0,  # Use DLA core 0
         shapes=[("images", (1, 3, 640, 640)), ("orig_target_sizes", (1, 2))],
     )
+
+Running Inference
+-----------------
+
+The :py:class:`~trtutils.models.RTDETRv1` class provides a high-level interface
+for running RT-DETRv1 inference:
+
+.. code-block:: python
+
+    import cv2
+    from trtutils.models import RTDETRv1
+
+    # Load the RT-DETRv1 model
+    model = RTDETRv1("rtdetrv1_r18.engine")
+
+    # Read and process an image
+    img = cv2.imread("example.jpg")
+    detections = model.end2end(img)
+
+    # Print results
+    for bbox, confidence, class_id in detections:
+        print(f"Class: {class_id}, Confidence: {confidence}")
+        print(f"Bounding Box: {bbox}")

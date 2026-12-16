@@ -51,9 +51,11 @@ def embed_sst(
     input_range : tuple[float, float]
         Output range when ``mean`` and ``std`` are omitted. Default is ``(0.0, 1.0)``.
     mean : tuple[float, float, float] | None
-        Per-channel mean in RGB order.
+        Per-channel mean in RGB order. Given with ``std``, it replaces ``input_range``.
+        By default None.
     std : tuple[float, float, float] | None
-        Per-channel standard deviation in RGB order.
+        Per-channel standard deviation in RGB order, given with ``mean``.
+        By default None.
 
     Raises
     ------

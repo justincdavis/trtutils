@@ -19,6 +19,7 @@ YOLOv9 models can be automatically downloaded and converted to ONNX format using
 
     # Download and convert YOLOv9 models to ONNX
     # Available models: yolov9t, yolov9s, yolov9m, yolov9c, yolov9e
+    # (the yolov9tu, ..., yolov9eu variants use the Ultralytics export instead)
     $ python3 -m trtutils download --model yolov9c --output yolov9.onnx --imgsz 640 --opset 17
 
     # For other YOLOv9 variants
@@ -27,8 +28,8 @@ YOLOv9 models can be automatically downloaded and converted to ONNX format using
 Building TensorRT Engine
 ------------------------
 
-When building the TensorRT engine for YOLOv9, you need to explicitly specify
-the input shape since it's dynamic in the ONNX weights:
+The original-repository export (yolov9t to yolov9e) already includes NMS, so build the
+ONNX directly with no NMS hook. Specify the input shape explicitly:
 
 .. code-block:: python
 
@@ -51,6 +52,15 @@ the input shape since it's dynamic in the ONNX weights:
         shapes=[("images", (1, 3, 640, 640))],
         dla_core=0,  # Use DLA core 0
     )
+
+The Ultralytics-exported variants (yolov9tu to yolov9eu) hold the raw detection head instead.
+Build those with the model class, which adds the NMS and reads the image size from the ONNX:
+
+.. code-block:: python
+
+    from trtutils.models import YOLOv9
+
+    YOLOv9.build("yolov9tu.onnx", "yolov9tu.engine")
 
 Running Inference
 -----------------

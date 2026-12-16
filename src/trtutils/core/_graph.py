@@ -132,7 +132,15 @@ def cuda_graph_exec_destroy(graph_exec: cudart.cudaGraphExec_t) -> None:
 
 
 class CUDAGraph:
-    """Wrapper around CUDA graph capture and execution."""
+    """
+    Wrapper around CUDA graph capture and execution.
+
+    Can be used as a context manager: entering begins capture on the stream and
+    exiting ends it and instantiates the graph. If capture or instantiation fails
+    on exit, a warning is logged, the graph is left uncaptured (see
+    :attr:`is_captured`), and the context manager returns True, which suppresses
+    any exception raised inside the block.
+    """
 
     def __init__(self: Self, stream: cudart.cudaStream_t) -> None:
         """

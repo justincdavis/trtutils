@@ -33,9 +33,10 @@ def quantize_onnx(
     calibration_data : Path, str
         Path to the calibration data .npy file.
     quantize_mode : str, optional
-        Quantization mode, by default "int8".
+        Quantization mode. Options are "int4", "int8", "fp8". By default "int8".
     calibration_method : str, optional
-        Calibration method, by default "max".
+        Calibration method. Options are "max", "entropy", "percentile", "mse".
+        By default "max".
     calibrate_per_node : bool, optional
         Whether to calibrate per node, by default False.
     verbose : bool, optional

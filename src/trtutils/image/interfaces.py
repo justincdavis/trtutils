@@ -2,7 +2,7 @@
 #
 # MIT License
 """
-Interaces for the image models.
+Interfaces for the image models.
 
 Classes
 -------

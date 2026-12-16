@@ -37,8 +37,8 @@ def inspect_onnx_layers(  # noqa: C901
     onnx : Path | str | trt.INetworkDefinition
         Path to the ONNX model or an already constructed TensorRT network.
     config : trt.IBuilderConfig | None, optional
-        The TensorRT builder config. Required if ``onnx`` is a pre-built
-        network and DLA compatibility checking is desired.
+        The TensorRT builder config, used for the DLA compatibility check.
+        Required if ``onnx`` is a pre-built network, ignored otherwise.
     verbose : bool | None, optional
         When True, logs detailed layer information.
 

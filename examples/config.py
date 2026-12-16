@@ -6,6 +6,7 @@ File showcasing trtutils configuration, logging, and profiling toggles.
 
 Demonstrates :data:`trtutils.FLAGS`, :data:`trtutils.CONFIG`,
 :func:`trtutils.set_log_level`, the :data:`trtutils.NVTX` context manager,
+:func:`trtutils.enable_nvtx` / :func:`trtutils.disable_nvtx`,
 and :func:`trtutils.register_jit` / :data:`trtutils.JIT` for Numba JIT
 compilation. No model needed.
 """
@@ -21,6 +22,8 @@ from trtutils import (
     FLAGS,
     JIT,
     NVTX,
+    disable_nvtx,
+    enable_nvtx,
     register_jit,
     set_log_level,
 )
@@ -56,6 +59,10 @@ def main() -> None:
     with NVTX("example::demo"):
         time.sleep(0.001)
     print(f"  NVTX_ENABLED after context exit: {FLAGS.NVTX_ENABLED}")
+    # enable_nvtx() turns ranges on globally, so the engine and models emit their own scopes
+    enable_nvtx()
+    print(f"  NVTX_ENABLED after enable_nvtx(): {FLAGS.NVTX_ENABLED}")
+    disable_nvtx()
 
     print("\nJIT context manager — toggle Numba compilation around a hot loop:")
     data = np.random.default_rng(0).standard_normal(100_000).astype(np.float32)

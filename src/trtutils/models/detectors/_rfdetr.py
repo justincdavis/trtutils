@@ -23,7 +23,8 @@ class RFDETR(Detector, Model):
     Alias of Detector with default args for RF-DETR.
 
     Resizes with an antialiased square resize (``resize_method="linear"``,
-    ``antialias=True``) like upstream RF-DETR, and returns the model's own class index (stock COCO weights use COCO category ids, horse is 19).
+    ``antialias=True``) like upstream RF-DETR, and returns the model's own class index
+    (stock COCO weights use COCO category ids, horse is 19).
     """
 
     _model_type = "rfdetr"

@@ -67,7 +67,13 @@ def patch_image(
 
 
 class SAHI:
-    """Simple implementation of SAHI."""
+    """
+    Simple implementation of SAHI (Slicing Aided Hyper Inference).
+
+    The image is resized so overlapping slices tile it exactly, each slice is run through
+    the detector's ``end2end``, and the detections are mapped back to the input image and
+    merged with NMS.
+    """
 
     def __init__(
         self: Self,
@@ -87,20 +93,21 @@ class SAHI:
         detector: DetectorInterface
             The detector to wrap.
         slice_size: tuple[int, int] | None, optional
-            The size of the slices to take.
+            The (width, height) of the slices to take.
             If None, the slice size will be the detectors input size.
             By default, None.
         slice_overlap: tuple[float, float], optional
-            The overlap between slices.
+            The (x, y) fraction of a slice shared with its neighbor.
             By default, (0.2, 0.2).
         iou_threshold: float, optional
-            The IoU threshold for non-maximum suppression.
+            The IoU threshold of the NMS that merges the detections of all slices.
             By default, 0.5.
         agnostic_nms: bool, optional
-            Whether to use agnostic NMS.
+            Whether the merging NMS is class agnostic.
             By default, False.
         verbose: bool, optional
-            Whether to print verbose output.
+            Whether to log per-slice and overall detection counts in :meth:`end2end`,
+            unless overridden there.
             By default, False.
 
         """
@@ -189,26 +196,27 @@ class SAHI:
         Parameters
         ----------
         image : np.ndarray
-            The image to perform inference with.
+            The image (HWC format) to perform inference with.
         conf_thres : float, optional
             The confidence threshold with which to retrieve bounding boxes.
-            By default None
-        nms_iou_thres : float
+            By default None, which uses the detector's own value.
+        nms_iou_thres : float, optional
             The IOU threshold to use during the optional/additional
             NMS operation, both per slice and for the final merge
-            across slices. By default, None which will use value
-            provided during initialization.
+            across slices. By default, None which uses the detector's
+            value per slice and ``iou_threshold`` for the merge.
         extra_nms : bool, optional
-            Whether or not to perform an additional NMS operation.
-            By default None, which will use value provided during
-            initialization.
+            Whether or not to perform an additional NMS operation per slice.
+            By default None, which uses the detector's value.
         agnostic_nms: bool, optional
             Whether or not to perform class-agnostic NMS for the
             optional/additional operation, both per slice and for the
-            final merge across slices. By default None, which
-            will use value provided during initialization.
+            final merge across slices. By default None, which uses
+            the detector's value per slice and the constructor's
+            ``agnostic_nms`` for the merge.
         verbose : bool, optional
             Whether or not to log additional information.
+            By default None, which uses the constructor's value.
 
         Returns
         -------

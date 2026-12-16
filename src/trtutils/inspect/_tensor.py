@@ -12,7 +12,8 @@ def get_tensor_size(tensor: trt.ITensor) -> int:
 
     Computes the total memory footprint by multiplying the number of elements
     (derived from the tensor shape) by the per-element byte size of the dtype.
-    Dynamic dimensions (``-1``) are treated as ``1``.
+    Dynamic dimensions (``-1``) are treated as ``1``, and data types without a
+    known size are assumed to take 4 bytes per element.
 
     Parameters
     ----------

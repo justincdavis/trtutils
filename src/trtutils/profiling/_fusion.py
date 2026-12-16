@@ -50,7 +50,8 @@ def build_fused_layer_map(  # noqa: C901
     - **DLA engines**: ``"{ForeignNode[FirstLayer...LastLayer]}"``
 
     This function parses both formats and maps each constituent ONNX layer
-    name to the fused name and total constituent count.
+    name to the fused name and total constituent count. TRT 10+ Myelin names
+    (``Name_myl<N>_<N>``) map the base name to the suffixed name with a count of 1.
 
     Parameters
     ----------
@@ -58,7 +59,8 @@ def build_fused_layer_map(  # noqa: C901
         Layer names from a profiled TensorRT engine (possibly fused).
     onnx_layer_names : list[str] | None, optional
         Ordered list of all ONNX layer names. Required to resolve DLA
-        ``ForeignNode`` ranges which only name the first and last layer.
+        ``ForeignNode`` ranges (which only name the first and last layer) and
+        Myelin suffixes; without it only GPU ``+`` fusions are mapped.
 
     Returns
     -------
@@ -122,7 +124,9 @@ def resolve_fused_layer_value(
 
     1. Exact match in ``layer_values``
     2. Constituent of a fused layer (value split evenly among constituents)
-    3. ``None`` — no data available
+    3. First profiled name containing ``layer_name`` as a substring (TRT 10+ appends
+       suffixes such as ``_myl0_4``); its value is returned unchanged
+    4. ``None`` — no data available
 
     Parameters
     ----------
@@ -134,7 +138,7 @@ def resolve_fused_layer_value(
         Mapping from constituent names to ``(fused_name, num_parts)``,
         as returned by :func:`build_fused_layer_map`.
     verbose : bool | None, optional
-        Log warnings for unresolved layers.
+        Log a warning for unresolved layers. By default None.
     label : str, optional
         Label for log messages (e.g., ``"FP16"`` or ``"INT8"``).
 

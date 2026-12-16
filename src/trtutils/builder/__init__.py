@@ -26,14 +26,15 @@ Classes
 :class:`SyntheticBatcher`
     Generates synthetic data batches for calibration during engine building.
 :class:`ProgressBar`
-    Progress bar implementation for TensorRT engine building.
+    Progress bar implementation for TensorRT engine building. Only available
+    when the installed TensorRT has progress monitors.
 
 Functions
 ---------
 :func:`build_engine`
-    Build a TensorRT engine from an ONNX file.
+    Build a TensorRT engine from an ONNX file, or from a network defined in code.
 :func:`build_dla_engine`
-    Build an efficient TensorRT engine for DLA.
+    Build a TensorRT engine for DLA, assigning DLA-compatible layers automatically.
 :func:`can_run_on_dla`
     Evaluate if the model can run on a DLA.
 :func:`read_onnx`

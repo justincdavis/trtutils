@@ -21,7 +21,7 @@ Basic Tutorials
 
 The basic tutorials cover essential functionality:
 
-- Basic Usage: Learn how to use the core TRTEngine class
+- Basic Usage: Learn how to use the core TRTEngine class and its Buffer inputs
 - Advanced Usage: Explore lower-level interfaces and CUDA operations
 - YOLO Basic Usage: Learn how to use the YOLO class
 
@@ -54,6 +54,7 @@ The RT-DETR tutorials provide detailed instructions for working with different R
 - RT-DETRv1
 - RT-DETRv2
 - RT-DETRv3
+- RT-DETRv4
 - D-FINE
 - DEIM
 - DEIMv2

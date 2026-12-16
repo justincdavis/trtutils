@@ -11,6 +11,8 @@ for different image sizes.
 
 Functions
 ---------
+:func:`write_atomic`
+    Writes bytes to a file so readers never see a partial file.
 :func:`get_cache_dir`
     Gets the cache directory inside of the trtutils install.
 :func:`clear`
@@ -117,8 +119,8 @@ def clear(*, no_warn: bool | None = None) -> None:
     Parameters
     ----------
     no_warn : bool, optional
-        Whether or not to issue a warning that the cache directory
-        is being cleared.
+        If True, do not log a warning that the cache directory is being cleared.
+        By default None, which logs the warning.
 
     """
     if not no_warn:
@@ -330,8 +332,9 @@ def save_timing_cache_to_global(timing_cache_obj: _TimingCache, *, overwrite: bo
 
     Parameters
     ----------
-    timing_cache_obj
-        The TensorRT timing cache object (from config.get_timing_cache()).
+    timing_cache_obj : _TimingCache
+        Any object with a ``serialize()`` method returning bytes, such as a TensorRT
+        ITimingCache (from ``IBuilderConfig.create_timing_cache``).
     overwrite : bool, optional
         Whether or not to overwrite an existing global timing cache.
         By default True.

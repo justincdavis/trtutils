@@ -7,7 +7,12 @@ File showcasing how to build a TensorRT engine targeting the DLA.
 Demonstrates :func:`trtutils.builder.can_run_on_dla` to inspect which layers of
 an ONNX model are DLA-compatible, and :func:`trtutils.builder.build_dla_engine`
 to build a hybrid DLA/GPU engine. INT8 calibration is mandatory for DLA builds,
-so we feed a :class:`trtutils.builder.SyntheticBatcher`.
+so we feed a :class:`trtutils.builder.SyntheticBatcher`. Then builds the same
+model with :func:`trtutils.build_engine` and a ``DETAILED`` profiling verbosity so
+:func:`trtutils.inspect.inspect_placement` can report where each layer landed.
+
+Weakly-typed INT8 calibration was removed in TensorRT 11; on it, build from a Q/DQ
+ONNX with ``strongly_typed=True`` instead (see the strongly-typed usage guide).
 
 Exits cleanly when the system has no DLA hardware.
 """
@@ -19,15 +24,25 @@ import time
 from pathlib import Path
 
 import numpy as np
+import tensorrt as trt
 
-from trtutils import FLAGS, TRTEngine, set_log_level
+from trtutils import FLAGS, TRTEngine, build_engine, set_log_level
 from trtutils.builder import SyntheticBatcher, build_dla_engine, can_run_on_dla
 from trtutils.download import download
+from trtutils.inspect import inspect_placement
+
+
+def batcher_for_placement() -> SyntheticBatcher:
+    # a batcher is single-use, so make a fresh one for each build
+    return SyntheticBatcher(shape=(640, 640, 3), dtype=np.float32, batch_size=1, num_batches=8)
 
 
 def main() -> None:
     if not FLAGS.HAS_DLA:
         print(f"Skipping: no DLA cores available (NUM_DLA_CORES={FLAGS.NUM_DLA_CORES}).")
+        return
+    if not FLAGS.INT8_CALIBRATION:
+        print("Skipping: TensorRT 11 removed weakly-typed INT8 calibration.")
         return
 
     tmp_dir = Path(tempfile.gettempdir())
@@ -74,6 +89,24 @@ def main() -> None:
     engine.mock_execute()
     print(f"Loaded {engine.name}, mock_execute OK")
     del engine
+
+    # build_dla_engine takes no profiling_verbosity, so rebuild through build_engine
+    # (DLA by default, GPU fallback) to inspect where the layers were placed
+    placed_path = tmp_dir / "yolov8n_dla_placed.engine"
+    build_engine(
+        onnx_path,
+        placed_path,
+        default_device="dla",
+        dla_core=0,
+        gpu_fallback=True,
+        fp16=True,
+        int8=True,
+        data_batcher=batcher_for_placement(),
+        shapes=[("images", (1, 3, 640, 640))],
+        profiling_verbosity=trt.ProfilingVerbosity.DETAILED,
+    )
+    report = inspect_placement(placed_path, dla_core=0)
+    print(report.summary())
 
 
 if __name__ == "__main__":

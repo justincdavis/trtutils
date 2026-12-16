@@ -61,10 +61,14 @@ def set_log_level(level: str) -> None:
     """
     Set the log level for the trtutils package.
 
+    The initial level is read from the ``TRTUTILS_LOG_LEVEL`` environment variable,
+    and is WARNING when it is unset or invalid.
+
     Parameters
     ----------
     level : str
-        The log level to set. One of "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL".
+        The log level to set, case-insensitive.
+        One of "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL".
 
     Raises
     ------

@@ -60,6 +60,13 @@ def main() -> None:
     )
     print(f"  combined: mean={parallel[0].latency.mean * 1000:.3f} ms")
 
+    # cuda_graph=True replays a captured CUDA graph, cutting launch overhead
+    print("\nCUDA graph benchmark (FP16):")
+    graph_result = benchmark_engine(
+        fp16_engine, iterations=200, warmup_iterations=20, cuda_graph=True
+    )
+    print(f"  mean={graph_result.latency.mean * 1000:.3f} ms")
+
 
 if __name__ == "__main__":
     set_log_level("ERROR")

@@ -38,7 +38,7 @@ def main() -> None:
         print("trtexec --help did not exit cleanly; skipping rest.")
         return
     head = "\n".join(stdout.splitlines()[:3])
-    print(f"Banner:\n{head}")
+    print(f"Output:\n{head}")
 
     tmp_dir = Path(tempfile.gettempdir())
     onnx_path = tmp_dir / "yolov8n.onnx"

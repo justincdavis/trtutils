@@ -367,10 +367,10 @@ class CPUPreprocessor(ImagePreprocessor):
         std : tuple[float, float, float], optional
             The standard deviation to divide the image by.
             By default, None, which will not divide by any standard deviation.
-        tag : str
+        tag : str, optional
             The tag to prefix to all logging statements made.
-            By default, 'CPUPreprocessor'
-            If used within a model class, will be the model tag.
+            By default None, which tags 'CPUPreprocessor'; a tag is
+            prefixed to it. If used within a model class, will be the model tag.
         crop_pct : float
             The fraction of the resized image kept by center_crop resizing.
             By default 0.875 (resize 256, crop 224). Ignored by other methods.
@@ -463,9 +463,10 @@ class CPUPreprocessor(ImagePreprocessor):
         ----------
         images : np.ndarray | Buffer | Sequence[np.ndarray | Buffer]
             A single image (HWC format) or list of images to preprocess.
-        resize : str
-            The method to resize the image with.
-            By default letterbox, options are [letterbox, linear, center_crop, pad]
+        resize : str, optional
+            The method to resize the image with, options are
+            [letterbox, linear, center_crop, pad]. By default None, which uses the
+            method given in the constructor.
             Not supported when the preprocessor was built with a function.
         antialias : bool, optional
             Whether to antialias downscales, see :func:`resize`. By default None,
@@ -473,12 +474,10 @@ class CPUPreprocessor(ImagePreprocessor):
             Not supported when the preprocessor was built with a function.
         no_copy : bool, optional
             If True, write into a reused buffer and return a view of it,
-            valid until the next call. By default False.
+            valid until the next call. By default None, which copies.
             Not supported when the preprocessor was built with a function.
         verbose : bool, optional
-            Whether or not to output additional information
-            to stdout. If not provided, will default to overall
-            engines verbose setting.
+            Whether or not to log additional information.
 
         Returns
         -------
@@ -529,9 +528,10 @@ class CPUPreprocessor(ImagePreprocessor):
         ----------
         images : np.ndarray | Buffer | Sequence[np.ndarray | Buffer]
             A single image (HWC format) or list of images to preprocess.
-        resize : str
-            The method to resize the image with.
-            By default letterbox, options are [letterbox, linear, center_crop, pad]
+        resize : str, optional
+            The method to resize the image with, options are
+            [letterbox, linear, center_crop, pad]. By default None, which uses the
+            method given in the constructor.
             Not supported when the preprocessor was built with a function.
         antialias : bool, optional
             Whether to antialias downscales, see :func:`resize`. By default None,
@@ -539,12 +539,10 @@ class CPUPreprocessor(ImagePreprocessor):
             Not supported when the preprocessor was built with a function.
         no_copy : bool, optional
             If True, write into a reused buffer and return a view of it,
-            valid until the next call. By default False.
+            valid until the next call. By default None, which copies.
             Not supported when the preprocessor was built with a function.
         verbose : bool, optional
-            Whether or not to output additional information
-            to stdout. If not provided, will default to overall
-            engines verbose setting.
+            Whether or not to log additional information.
 
         Returns
         -------

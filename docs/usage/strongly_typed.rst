@@ -3,9 +3,10 @@
 Strongly-Typed Networks and Blackwell INT8/FP8
 ==============================================
 
-TensorRT 10.x supports two ways to drive engine precision:
+TensorRT supports two ways to drive engine precision:
 
-* **Weakly-typed** (the default, and the only form before TRT 10): the builder
+* **Weakly-typed** (the default, and the only form before TRT 10.1; removed in
+  TensorRT 11): the builder
   takes FP32 ONNX plus precision flags (``fp16``, ``int8``, ``fp8``) and
   decides per-layer precision at build time, optionally calibrating INT8
   layers at runtime using a calibration cache or data batcher.
@@ -44,6 +45,16 @@ Platform / version support matrix
 * :py:data:`~trtutils.FLAGS.IS_BLACKWELL` — True on SM 10.0+ GPUs.
 * :py:data:`~trtutils.FLAGS.STRONGLY_TYPED_SUPPORTED` — True if the installed
   TensorRT exposes ``trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED``.
+* :py:data:`~trtutils.FLAGS.WEAK_TYPING` — True while TensorRT still has weakly-typed
+  networks and the ``fp16``/``fp8``/``layer_precision`` builder options. On TRT 11 it
+  is False and those options raise :py:class:`RuntimeError`.
+* :py:data:`~trtutils.FLAGS.INT8_CALIBRATION` — True while the implicit INT8
+  calibrators exist. On TRT 11 ``calibration_cache``, ``data_batcher`` and
+  weakly-typed ``int8`` raise :py:class:`RuntimeError`; quantize the ONNX instead.
+
+Gate on features with these flags rather than ``FLAGS.TRT_10``, which only marks the
+I/O tensor API and is also True on TensorRT 8.6. Use ``FLAGS.TRT_VERSION`` for version
+comparisons.
 
 When to use ``strongly_typed=True``
 -----------------------------------
@@ -101,6 +112,8 @@ common PTQ path end-to-end. Both a Python API and a CLI are provided.
         order="NCHW",
     )
     batcher.save_calibration_data("calib.npy")
+    # images are fed as RGB scaled to [0, 1] (input_scale); pass mean/std to
+    # normalize instead, or bgr=True for engines that swap channels themselves
 
     # 2. Quantize the ONNX, baking Q/DQ nodes into a new file.
     quantize.quantize_onnx(
@@ -233,6 +246,11 @@ Common errors
   flags. Precision comes from the ONNX graph.
 
 ``"Installed TensorRT does not support strongly-typed networks"``
-  The installed TensorRT version predates the ``STRONGLY_TYPED`` network
-  creation flag (TRT < 10.1). Upgrade TensorRT, or build weakly-typed on a
-  non-Blackwell GPU.
+  A :py:class:`RuntimeError`. The installed TensorRT version predates the
+  ``STRONGLY_TYPED`` network creation flag (TRT < 10.1). Upgrade TensorRT, or
+  build weakly-typed on a non-Blackwell GPU.
+
+``"Implicit INT8 calibration was removed in TensorRT 11 ..."``
+  A :py:class:`RuntimeError` on TRT 11 when a calibrator, cache, batcher, or
+  weakly-typed INT8 is requested. Quantize the ONNX with
+  :py:mod:`trtutils.builder.quantize` and build with ``strongly_typed=True``.

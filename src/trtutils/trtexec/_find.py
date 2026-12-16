@@ -12,8 +12,9 @@ def find_trtexec() -> Path:
     """
     Find an instance of the trtexec binary on the system.
 
-    Requires the locate command to be installed on the system.
-    As such, only works on Unix-like systems.
+    Looks for ``trtexec`` in ``/usr/src/tensorrt/bin``, ``/usr/local/TensorRT/bin``
+    and ``/usr/local/tensorrt/bin``, in that order. As such, only finds installs in
+    those Unix-like locations. The result is cached.
 
     Returns
     -------

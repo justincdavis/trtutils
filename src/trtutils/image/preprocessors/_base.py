@@ -123,12 +123,14 @@ class ImagePreprocessor(ABC):
         mean : tuple[float, float, float], optional
             The mean to subtract from the image.
             By default, None, which will not subtract any mean.
+            Mean and std are only applied when both are given.
         std : tuple[float, float, float], optional
             The standard deviation to divide the image by.
             By default, None, which will not divide by any standard deviation.
-        tag : str
+            Mean and std are only applied when both are given.
+        tag : str, optional
             The tag to prefix to all logging statements made.
-            By default, 'TRTPreprocessor'
+            By default, None.
             If used within a model class, will be the model tag.
         crop_pct : float
             The fraction of the resized image kept by center_crop resizing.
@@ -208,7 +210,8 @@ class ImagePreprocessor(ABC):
             nvtx.pop_range()  # init
 
     @abstractmethod
-    def warmup(self: Self) -> None: ...
+    def warmup(self: Self) -> None:
+        """Warm up the preprocessor so its first real call is not slower."""
 
     # __call__ overloads
     @overload
@@ -242,7 +245,33 @@ class ImagePreprocessor(ABC):
         antialias: bool | None = None,
         no_copy: bool | None = None,
         verbose: bool | None = None,
-    ) -> tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]: ...
+    ) -> tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]:
+        """
+        Preprocess a single image or a batch of images, see :meth:`preprocess`.
+
+        Parameters
+        ----------
+        images : np.ndarray | Buffer | Sequence[np.ndarray | Buffer]
+            A single image (HWC format) or a batch of images.
+        resize : str, optional
+            The resize method, one of ['letterbox', 'linear', 'center_crop', 'pad'].
+            By default None, which uses the method given at creation.
+        antialias : bool, optional
+            Whether downscales are antialiased.
+            By default None, which uses the value given at creation.
+        no_copy : bool, optional
+            If True, return the preprocessor's own output memory without a copy,
+            which is overwritten by the next call.
+        verbose : bool, optional
+            Whether or not to log additional information.
+
+        Returns
+        -------
+        tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]
+            The preprocessed batch tensor, the (x, y) ratios per image, and the
+            (x, y) padding per image.
+
+        """
 
     # preprocess overloads
     @overload
@@ -276,4 +305,30 @@ class ImagePreprocessor(ABC):
         antialias: bool | None = None,
         no_copy: bool | None = None,
         verbose: bool | None = None,
-    ) -> tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]: ...
+    ) -> tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]:
+        """
+        Preprocess a single image or a batch of images.
+
+        Parameters
+        ----------
+        images : np.ndarray | Buffer | Sequence[np.ndarray | Buffer]
+            A single image (HWC format) or a batch of images.
+        resize : str, optional
+            The resize method, one of ['letterbox', 'linear', 'center_crop', 'pad'].
+            By default None, which uses the method given at creation.
+        antialias : bool, optional
+            Whether downscales are antialiased.
+            By default None, which uses the value given at creation.
+        no_copy : bool, optional
+            If True, return the preprocessor's own output memory without a copy,
+            which is overwritten by the next call.
+        verbose : bool, optional
+            Whether or not to log additional information.
+
+        Returns
+        -------
+        tuple[np.ndarray, list[tuple[float, float]], list[tuple[float, float]]]
+            The preprocessed batch tensor, the (x, y) ratios per image, and the
+            (x, y) padding per image.
+
+        """

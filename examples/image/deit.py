@@ -28,6 +28,8 @@ def main() -> None:
         DeiT.download("deit_small_distilled", onnx_path, imgsz=imgsz)
 
     if not engine_path.exists():
+        # embed_sst=True would fold the BGR swap and normalization into the engine,
+        # which then takes uint8 NHWC images
         DeiT.build(onnx_path, engine_path, imgsz=imgsz)
 
     image_path = DATA_DIR / "horse.jpg"

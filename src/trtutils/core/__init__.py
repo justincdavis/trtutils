@@ -106,6 +106,8 @@ Functions
     Get the number of CUDA devices available.
 :func:`get_device_name`
     Get the name of a CUDA device.
+:func:`get_engine_names`
+    Get the input/output names of a TensorRT engine.
 :func:`get_num_dla_cores`
     Get the number of DLA cores available.
 :func:`get_sm_arch`
