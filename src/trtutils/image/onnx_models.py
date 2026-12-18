@@ -5,19 +5,19 @@
 """
 ONNX model implementations.
 
-Attributes
-----------
-:attribute:`IMAGE_PREPROC_BASE` : Path
-    The path to the ONNX model for image preprocessing.
-:attribute:`IMAGE_PREPROC_IMAGENET` : Path
-    The path to the ONNX model for ImageNet preprocessing.
-
 Functions
 ---------
 :func:`build_image_preproc`
     Build the TensorRT engine that scales and swaps a uint8 image to the network input.
 :func:`build_image_preproc_imagenet`
     Build the TensorRT engine that does the same with ImageNet mean/std normalization.
+
+Attributes
+----------
+IMAGE_PREPROC_BASE : Path
+    The path to the ONNX model for image preprocessing.
+IMAGE_PREPROC_IMAGENET : Path
+    The path to the ONNX model for ImageNet preprocessing.
 
 """
 

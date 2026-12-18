@@ -13,7 +13,7 @@ The main components of trtutils are:
 
 - :py:class:`~trtutils.TRTEngine`: runs any TensorRT engine, with async_v2 and async_v3
   backends, CUDA graphs, and pagelocked or unified memory.
-- :py:class:`~trtutils.Buffer`: the input type of the engine, one typed allocation on the
+- :py:class:`~trtutils.core.Buffer`: the input type of the engine, one typed allocation on the
   host or the device. ``Buffer.wrap`` views NumPy and CUDA arrays without copying.
 - :py:mod:`trtutils.image`: task models built on ``ImageModel``, including ``Detector``,
   ``Classifier``, ``Segmenter``, ``SemanticSegmenter``, ``PoseEstimator``, ``OBBDetector``,

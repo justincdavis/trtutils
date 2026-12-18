@@ -51,7 +51,7 @@ Classes
     Wrapper around SAM-style prompt and mask decoders.
 :class:`PromptableSegmenter`
     Promptable segmentation pipeline of an ImageEncoder and a MaskDecoder.
-:class:`SAHI`
+:class:`~trtutils.image.sahi.SAHI`
     SAHI wrapper for slicing aided inference.
 :class:`OBBDetector`
     Wrapper around oriented bounding box detection models.

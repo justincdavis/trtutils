@@ -83,7 +83,7 @@ Or call the builder directly:
 Running Inference
 -----------------
 
-The :py:class:`~trtutils.models.RFDETR` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.RFDETR` class provides a high-level interface
 for running RF-DETR inference:
 
 .. code-block:: python

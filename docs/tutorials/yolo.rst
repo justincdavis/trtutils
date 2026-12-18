@@ -57,7 +57,7 @@ available (see :py:func:`~trtutils.trtexec.find_trtexec`):
 Running YOLO Inference
 ----------------------
 
-The :py:class:`~trtutils.models.YOLO` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.YOLO` class provides a high-level interface
 for running YOLO inference. It handles all the preprocessing and postprocessing
 steps automatically.
 

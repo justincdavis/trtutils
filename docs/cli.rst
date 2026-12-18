@@ -805,7 +805,7 @@ costs and the memory contention between the two accelerators. Memory throughput 
 from tegrastats, which needs root or passwordless sudo; lock the clocks
 (``sudo jetson_clocks``) before characterizing.
 
-.. code-block:: console
+.. code-block:: bash
 
     # characterize each DNN (INT8, as in the paper's Orin experiments)
     python3 -m trtutils research haxconn characterize \

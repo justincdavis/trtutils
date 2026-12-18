@@ -40,11 +40,11 @@ Classes
 -------
 :class:`BenchmarkResult`
     A dataclass for storing profiling information from benchmarking engines.
-:class:`Buffer`
+:class:`~trtutils.core.Buffer`
     One contiguous, typed allocation on the host or device; the TRTEngine input type.
-:class:`Device`
+:class:`~trtutils.core.Device`
     Context manager for saving and restoring the current CUDA device.
-:class:`MemoryLocation`
+:class:`~trtutils.core.MemoryLocation`
     Where a Buffer resides: host or device.
 :class:`Metric`
     A dataclass storing specific metric information from benchmarking.
@@ -57,19 +57,19 @@ Functions
     Benchmark a TensorRT engine.
 :func:`benchmark_engines`
     Benchmark TensorRT engines in parallel or serially.
-:func:`build_engine`
+:func:`~trtutils.builder.build_engine`
     Build a TensorRT engine.
-:func:`find_trtexec`
+:func:`~trtutils.trtexec.find_trtexec`
     Find an instance of the trtexec binary on the system.
-:func:`get_device`
+:func:`~trtutils.core.get_device`
     Get the current CUDA device.
-:func:`inspect_engine`
+:func:`~trtutils.inspect.inspect_engine`
     Inspect a TensorRT engine.
 :func:`profile_engine`
     Profile a TensorRT engine.
-:func:`run_trtexec`
+:func:`~trtutils.trtexec.run_trtexec`
     Run a command with trtexec.
-:func:`set_device`
+:func:`~trtutils.core.set_device`
     Set the current CUDA device.
 :func:`set_log_level`
     Set the log level of the trtutils package.

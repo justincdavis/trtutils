@@ -83,7 +83,7 @@ Or call the builder directly:
 Running Inference
 -----------------
 
-The :py:class:`~trtutils.models.DFINE` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.DFINE` class provides a high-level interface
 for running D-FINE inference:
 
 .. code-block:: python
