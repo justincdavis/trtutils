@@ -63,7 +63,7 @@ host memory, which is overwritten in place by the next inference; copy anything 
 Buffers
 -------
 
-Every input is a :py:class:`~trtutils.Buffer`. Pick the constructor by where the data is:
+Every input is a :py:class:`~trtutils.core.Buffer`. Pick the constructor by where the data is:
 
 - ``Buffer.wrap(obj)``: zero-copy view of a C-contiguous NumPy array, or of anything exposing
   ``__cuda_array_interface__`` (CuPy, PyTorch, Numba). Non-contiguous arrays raise

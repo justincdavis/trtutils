@@ -103,6 +103,6 @@ Running
     output = detector.run([image])
     detections = detector.get_detections(output)[0]
 
-Images are BGR ``np.ndarray`` (as OpenCV reads them) or :py:class:`~trtutils.Buffer`.
+Images are BGR ``np.ndarray`` (as OpenCV reads them) or :py:class:`~trtutils.core.Buffer`.
 
 See :ref:`examples_detector` for a full script.

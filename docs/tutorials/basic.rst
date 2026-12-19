@@ -27,8 +27,8 @@ An example of using :py:class:`~trtutils.TRTEngine` is given below:
     data = read_data()  # a C-contiguous np.ndarray
     outputs = engine([Buffer.wrap(data)])
 
-Every input is a :py:class:`~trtutils.Buffer`: one contiguous, typed allocation
-on the host or the device. :py:meth:`~trtutils.Buffer.wrap` views existing data
+Every input is a :py:class:`~trtutils.core.Buffer`: one contiguous, typed allocation
+on the host or the device. :py:meth:`~trtutils.core.Buffer.wrap` views existing data
 without copying it - a numpy array, another Buffer, or any object exposing
 ``__cuda_array_interface__`` (CuPy, PyTorch, Numba, ...). Device Buffers are read
 by TensorRT in place; host Buffers are copied to the device first.

@@ -48,7 +48,7 @@ depthwise convolutions), so build with the model class rather than the CLI or
 Running Inference
 -----------------
 
-The :py:class:`~trtutils.models.RTDETRv4` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.RTDETRv4` class provides a high-level interface
 for running RT-DETRv4 inference:
 
 .. code-block:: python

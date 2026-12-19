@@ -84,7 +84,7 @@ Or call the builder directly:
 Running Inference
 -----------------
 
-The :py:class:`~trtutils.models.DEIM` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.DEIM` class provides a high-level interface
 for running DEIM inference:
 
 .. code-block:: python

@@ -47,6 +47,8 @@ source_suffix = {
     ".md": "markdown",
 }
 
+napoleon_use_ivar = True
+
 autodoc_mock_imports = ["tensorrt", "cuda", "cuda-python"]
 
 # show result aliases by name in signatures

@@ -16,8 +16,8 @@ AxoNN: Energy-Aware Execution of Neural Network Inference on Multi-Accelerator
 Heterogeneous SoCs (DAC 2022)
 https://doi.org/10.1145/3489517.3530572
 
-Example:
--------
+Examples
+--------
 >>> import numpy as np
 >>> from trtutils.builder import ImageBatcher
 >>> from trtutils.research.axonn import build_engine

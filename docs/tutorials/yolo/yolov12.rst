@@ -75,7 +75,7 @@ Or call the builder directly:
 Running Inference
 -----------------
 
-The :py:class:`~trtutils.models.YOLO` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.YOLO` class provides a high-level interface
 for running YOLOv12 inference:
 
 .. code-block:: python

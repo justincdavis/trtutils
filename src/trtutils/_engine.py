@@ -576,7 +576,7 @@ class TRTEngine(TRTEngineInterface):
             promise to keep the ONNX input order, and inputs of the same
             shape and dtype cannot be told apart, so a mapping is the safe
             form. Wrap numpy arrays or CUDA arrays (CuPy, PyTorch, ...) with
-            :meth:`Buffer.wrap`.
+            :meth:`~trtutils.core.Buffer.wrap`.
         no_copy : bool, optional
             If True, the outputs will not be copied out
             from the cuda allocated host memory. Instead,

@@ -25,7 +25,7 @@ submodule. All utilties included are:
 
 6. Binding abstraction for managed memory
 
-7. :py:class:`~trtutils.Buffer`, the typed host or device allocation that
+7. :py:class:`~trtutils.core.Buffer`, the typed host or device allocation that
    :py:class:`~trtutils.TRTEngine` takes as input (see :ref:`tutorials_basic`)
 
 

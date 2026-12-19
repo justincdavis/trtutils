@@ -83,7 +83,7 @@ Or call the builder directly:
 Running Inference
 -----------------
 
-The :py:class:`~trtutils.models.RTDETRv2` class provides a high-level interface
+The :py:class:`~trtutils.models.detectors.RTDETRv2` class provides a high-level interface
 for running RT-DETRv2 inference:
 
 .. code-block:: python

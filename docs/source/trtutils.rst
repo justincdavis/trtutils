@@ -27,3 +27,4 @@ Module contents
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: Buffer, Device, MemoryLocation, build_engine, find_trtexec, get_device, inspect_engine, run_trtexec, set_device

@@ -6,42 +6,42 @@ CUDA kernel implementations for various preprocessing functions.
 
 Attributes
 ----------
-:attribute:`SCALE_SWAP_TRANSPOSE` : tuple[Path, str]
+SCALE_SWAP_TRANSPOSE : tuple[Path, str]
     Rescales an image, swaps channels, and transposes HWC -> CHW
-:attribute:`SST_FAST` : tuple[Path, str]
+SST_FAST : tuple[Path, str]
     Rescales an image, swaps channels, and transposes HWC -> CHW (float32 output)
-:attribute:`SST_FAST_F16` : tuple[Path, str]
+SST_FAST_F16 : tuple[Path, str]
     Rescales an image, swaps channels, and transposes HWC -> CHW (float16 output)
-:attribute:`LETTERBOX_RESIZE` : tuple[Path, str]
+LETTERBOX_RESIZE : tuple[Path, str]
     Resizes an image using the letterbox method.
-:attribute:`LINEAR_RESIZE` : tuple[Path, str]
+LINEAR_RESIZE : tuple[Path, str]
     Resizes and image using bilinear interpolation.
-:attribute:`TENT_RESIZE` : tuple[Path, str]
+TENT_RESIZE : tuple[Path, str]
     Antialiased resize: a tent filter as wide as the downscale factor, per axis, with the
     arguments and fill of ``LETTERBOX_RESIZE``.
-:attribute:`IMAGENET_SST` : tuple[Path, str]
+IMAGENET_SST : tuple[Path, str]
     ImageNet normalization with scale/swap/transpose (float32 output)
-:attribute:`IMAGENET_SST_F16` : tuple[Path, str]
+IMAGENET_SST_F16 : tuple[Path, str]
     ImageNet normalization with scale/swap/transpose (float16 output)
-:attribute:`BGR_TO_BGRX_INT8` : tuple[Path, str]
+BGR_TO_BGRX_INT8 : tuple[Path, str]
     Converts a uint8 BGR image to the int8 BGRx (``image ^ 0x80``) a DLA reads.
-:attribute:`HALF_TO_FLOAT` : tuple[Path, str]
+HALF_TO_FLOAT : tuple[Path, str]
     Casts float16 values to float32.
-:attribute:`DET_CLS_POST` : Path
+DET_CLS_POST : Path
     Postprocess kernels for detection unletterbox and classification softmax.
-:attribute:`HOI_POST` : Path
+HOI_POST : Path
     Postprocess kernel for hand-object interaction: unletterbox, class-aware NMS, and gather.
-:attribute:`YOLO_NMS` : Path
+YOLO_NMS : Path
     Postprocess kernels for YOLO-style heads: decode, sort, NMS, and gather.
-:attribute:`YOLO_OBB` : Path
+YOLO_OBB : Path
     Postprocess kernels for oriented boxes: decode, probiou NMS, and keep.
-:attribute:`YOLO_SEG` : Path
+YOLO_SEG : Path
     Postprocess kernels for YOLO segmentation masks: clear, probabilities, and masks.
-:attribute:`OCR_POST` : Path
+OCR_POST : Path
     Postprocess kernels for OCR: CTC argmax and DB probability map binarization.
-:attribute:`RESTORE_POST` : Path
+RESTORE_POST : Path
     Postprocess kernel for image restoration: restored image to uint8 BGR.
-:attribute:`OCR_PRE` : Path
+OCR_PRE : Path
     Preprocess kernels for OCR, bit-exact with OpenCV: text detection resize, text box
     crops, and the text recognition input.
 

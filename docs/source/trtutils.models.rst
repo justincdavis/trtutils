@@ -25,6 +25,3 @@ Module contents
 ---------------
 
 .. automodule:: trtutils.models
-   :members:
-   :undoc-members:
-   :show-inheritance:
