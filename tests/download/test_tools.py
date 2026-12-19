@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Justin Davis (davisjustin302@gmail.com)
 #
 # MIT License
-"""Tests for src/trtutils/download/_tools.py -- handle_batch."""
+"""Tests for src/trtutils/download/_tools.py -- handle_batch, git_clone, patches."""
 
 from __future__ import annotations
 
@@ -9,10 +9,11 @@ import subprocess
 
 import pytest
 
-from trtutils.download import _simplify
+from trtutils.download import _simplify, _tools
 from trtutils.download._tools import (
     get_patches_dir,
     get_repo_cache_dir,
+    git_clone,
     handle_batch,
     run_patch,
 )
@@ -110,3 +111,33 @@ def test_simplify_failure_names_each_tool(monkeypatch, tmp_path) -> None:
     with pytest.raises(RuntimeError, match="polygraphy: boom from polygraphy") as exc:
         _simplify._run_simplify(model, tmp_path, tmp_path, ["polygraphy", "onnxslim"])
     assert "onnxslim: boom from onnxslim" in str(exc.value)
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(  # noqa: S603
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+
+def test_git_clone_fetches_commit_missing_from_cache(monkeypatch, tmp_path) -> None:
+    """A cached clone older than the pin is fetched, checked out, and the cache refreshed."""
+    origin = tmp_path / "origin" / "repo"
+    origin.mkdir(parents=True)
+    _git("init", "-q", str(origin))
+    _git("-C", str(origin), "commit", "-q", "--allow-empty", "-m", "old")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    _git("clone", "-q", str(origin), str(cache / "repo"))
+    _git("-C", str(origin), "commit", "-q", "--allow-empty", "-m", "new")
+    pin = _git("-C", str(origin), "rev-parse", "HEAD")
+    monkeypatch.setattr(_tools, "get_repo_cache_dir", lambda: cache)
+    work = tmp_path / "work"
+    work.mkdir()
+
+    git_clone(str(origin), work, pin)
+
+    assert _git("-C", str(work / "repo"), "rev-parse", "HEAD") == pin
+    _git("-C", str(cache / "repo"), "cat-file", "-e", f"{pin}^{{commit}}")

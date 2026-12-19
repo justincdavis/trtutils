@@ -21,6 +21,8 @@ class ViT(Classifier, Model):
     _model_type = "torchvision_classifier"
     _friendly_name = "ViT"
     _default_imgsz = 224
+    # the default (SWAG) vit_h_14 weights are fixed at 518
+    _model_imgszs: ClassVar[dict[str, int] | None] = {"vit_h_14": 518}
     _input_tensors: ClassVar[list[tuple[str, str]]] = [("input", "image")]
 
     def __init__(

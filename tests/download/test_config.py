@@ -269,6 +269,11 @@ def test_task_config_export_args(model_configs, version) -> None:
             assert config.get("end2end") == ("False" if raw_head else None)
 
 
+def test_vit_h_14_config_imgsz(model_configs) -> None:
+    """vit_h_14 exports at 518, the fixed size of its default (SWAG) torchvision weights."""
+    assert model_configs["torchvision_classifier"]["vit_h_14"]["imgsz"] == "518"
+
+
 @pytest.mark.parametrize("family", ["deit", "deit3"])
 def test_timm_configs(model_configs, family) -> None:
     """DeiT configs name a pretrained timm model and its trained size and patch size."""

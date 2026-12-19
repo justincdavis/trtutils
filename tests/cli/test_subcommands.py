@@ -188,6 +188,34 @@ def test_image_handler_rejects_invalid_extension(handler, subcommand, bad_input)
         handler(_args(subcommand, input=bad_input))
 
 
+@pytest.mark.parametrize(
+    ("handler", "subcommand", "model_cls", "upper_input"),
+    [
+        pytest.param(_detect, "detect", "Detector", "/fake/img.JPG", id="detect-image"),
+        pytest.param(_detect, "detect", "Detector", "/fake/clip.MP4", id="detect-video"),
+        pytest.param(_classify, "classify", "Classifier", "/fake/img.PNG", id="classify"),
+    ],
+)
+def test_image_handler_accepts_uppercase_extension(
+    handler, subcommand, model_cls, upper_input
+) -> None:
+    """Image handlers match file extensions case-insensitively and go on to load the model."""
+    with patch(
+        f"trtutils.__main__.trtutils.image.{model_cls}", side_effect=RuntimeError("created")
+    ), pytest.raises(RuntimeError, match="created"):
+        handler(_args(subcommand, input=upper_input))
+
+
+@pytest.mark.parametrize("missing", ["model", "output"])
+def test_download_missing_required_raises(missing) -> None:
+    """Without --model or --output, _download raises instead of exiting 0."""
+    with patch("trtutils.__main__.trtutils.download.download") as mock_dl, pytest.raises(
+        ValueError, match="--model and --output are required"
+    ):
+        _download(_args("download", **{missing: None}))
+    mock_dl.assert_not_called()
+
+
 @patch("trtutils.__main__._is_raw_outputs", new=lambda _: True)
 @patch("trtutils.__main__.cv2.imread", new=lambda _: MagicMock())
 @patch("trtutils.__main__.trtutils.image.Classifier")
