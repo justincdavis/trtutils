@@ -394,3 +394,21 @@ class TestPreprocessor:
         """Backends that normalize on the device raise ValueError for dtypes but float32/float16."""
         with pytest.raises(ValueError, match=UNSUPPORTED_DTYPE):
             build_preprocessor(case)
+
+
+@pytest.mark.parametrize(
+    "threads",
+    [
+        pytest.param((16, 16, 1), id="16x16"),
+        pytest.param((8, 8, 1), id="8x8"),
+        pytest.param((64, 4, 1), id="64x4"),
+    ],
+)
+@pytest.mark.parametrize("norm", NORMALIZATIONS)
+@pytest.mark.parametrize("resize", ["letterbox", "linear"])
+def test_cuda_threads_match_default(resize, norm, threads, frames, build_preprocessor) -> None:
+    """CUDAPreprocessor outputs do not depend on its threads per block."""
+    case = Case(backend="cuda", resize=resize, norm=norm)
+    images = _images(frames, ("people-1920x1080", "horse-1920x1080"))
+    expected = build_preprocessor(case).preprocess(images)
+    _assert_same(build_preprocessor(case, threads=threads).preprocess(images), expected)

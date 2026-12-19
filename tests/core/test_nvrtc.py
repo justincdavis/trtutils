@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -29,6 +30,11 @@ extern "C" __global__ void trivial_kernel(float *out, int n) {
     if (idx < n) {
         out[idx] = (float)idx;
     }
+}
+"""
+BROKEN_KERNEL = """\
+extern "C" __global__ void broken_kernel(float *out) {
+    out[0] = undefined_value;
 }
 """
 
@@ -120,3 +126,21 @@ def test_compile_and_load_kernel() -> None:
         TRIVIAL_KERNEL, "trivial_kernel", opts=["--use_fast_math"]
     )
     assert module_co is not None
+
+
+@pytest.mark.parametrize(
+    ("kernel", "name", "error"),
+    [
+        pytest.param(TRIVIAL_KERNEL, "trivial_kernel", None, id="compiles"),
+        pytest.param(BROKEN_KERNEL, "broken_kernel", "undefined_value", id="compile-error"),
+    ],
+)
+def test_compile_kernel_destroys_program(kernel, name, error) -> None:
+    """compile_kernel destroys its program and puts the compiler log in compile errors."""
+    with patch.object(nvrtc, "nvrtcDestroyProgram", wraps=nvrtc.nvrtcDestroyProgram) as destroy:
+        if error is None:
+            compile_kernel(kernel, name)
+        else:
+            with pytest.raises(RuntimeError, match=error):
+                compile_kernel(kernel, name)
+    destroy.assert_called_once()

@@ -102,8 +102,9 @@ def identify_quantize_speedups_by_layer(  # noqa: C901
         The path to the ONNX model.
     build_func : BuildFunc | None, optional
         A callable responsible for building engines. It must accept
-        ``(onnx, output, *, fp16=None, int8=None)`` (or ``**kwargs`` including these)
-        and build an engine at ``output`` with the requested precision flags.
+        ``(onnx_path=..., output_path=..., fp16=..., int8=...)`` as keyword arguments
+        (or ``**kwargs`` including these) and build an engine at ``output_path`` with
+        the requested precision flags.
         When ``build_func`` is ``None`` (default), a thin wrapper over
         :func:`trtutils.builder.build_engine` forwards ``workspace`` and
         ``verbose`` and sets ``profiling_verbosity`` to
@@ -136,37 +137,31 @@ def identify_quantize_speedups_by_layer(  # noqa: C901
         If a layer cannot be resolved in both profiles and mismatches are not ignored.
 
     """
-    if build_func is None:
-        with tempfile.NamedTemporaryFile(
-            suffix=".timingcache",
-            delete=False,
-        ) as timing_cache_file:
-            timing_cache_path = Path(timing_cache_file.name)
-
-        def build_func(
-            onnx_path: Path | str,
-            output_path: Path | str,
-            *,
-            fp16: bool | None = None,
-            int8: bool | None = None,
-        ) -> None:
-            build_engine(
-                onnx=onnx_path,
-                output=output_path,
-                workspace=workspace,
-                fp16=fp16,
-                int8=int8,
-                timing_cache=timing_cache_path,
-                profiling_verbosity=trt.ProfilingVerbosity.DETAILED,
-                verbose=verbose,
-            )
-
     onnx_path = Path(onnx)
-    with tempfile.NamedTemporaryFile(
-        suffix=".engine", delete=False
-    ) as fp16_file, tempfile.NamedTemporaryFile(suffix=".engine", delete=False) as int8_file:
-        fp16_path = Path(fp16_file.name)
-        int8_path = Path(int8_file.name)
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        fp16_path = Path(tmp_dir) / "fp16.engine"
+        int8_path = Path(tmp_dir) / "int8.engine"
+
+        if build_func is None:
+            timing_cache_path = Path(tmp_dir) / "timing.cache"
+
+            def build_func(
+                onnx_path: Path | str,
+                output_path: Path | str,
+                *,
+                fp16: bool | None = None,
+                int8: bool | None = None,
+            ) -> None:
+                build_engine(
+                    onnx=onnx_path,
+                    output=output_path,
+                    workspace=workspace,
+                    fp16=fp16,
+                    int8=int8,
+                    timing_cache=timing_cache_path,
+                    profiling_verbosity=trt.ProfilingVerbosity.DETAILED,
+                    verbose=verbose,
+                )
 
         if verbose:
             LOG.info(f"Building FP16 engine for ONNX model {onnx_path.stem}")

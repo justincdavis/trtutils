@@ -518,11 +518,15 @@ class TRTEngine(TRTEngineInterface):
         if FLAGS.NVTX_ENABLED:
             nvtx.push_range(self._nvtx_tags["graph_capture"])
         graph = CUDAGraph(self._stream)
-        # serialize CUDA graph capture across engines
-        with self._capture_lock, graph:
-            enqueued = self._context.execute_async_v3(self._stream)
-        if FLAGS.NVTX_ENABLED:
-            nvtx.pop_range()  # graph_capture
+        # a failed stop() swallows an enqueue error, leaving enqueued unassigned
+        enqueued = False
+        try:
+            # serialize CUDA graph capture across engines
+            with self._capture_lock, graph:
+                enqueued = self._context.execute_async_v3(self._stream)
+        finally:
+            if FLAGS.NVTX_ENABLED:
+                nvtx.pop_range()  # graph_capture
         if enqueued is False or not graph.is_captured:
             if graph.is_captured:
                 # a rejected enqueue still records a graph, which must never replay
