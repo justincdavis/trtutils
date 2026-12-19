@@ -713,6 +713,8 @@ class Segmenter(ImageModel, SegmenterInterface):
         -------
         list[Segmentation] | list[list[Segmentation]]
             The segmentations of the image, or per image for a batch.
+            The masks are views of a reused mask canvas, so the next call
+            overwrites them; copy a mask to keep it.
 
         """
         result: Any = self._end2end_core(

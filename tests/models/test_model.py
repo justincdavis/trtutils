@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import inspect
 from unittest.mock import MagicMock, patch
 
 import onnx
@@ -31,6 +32,7 @@ from trtutils.models import (
     YOLOv8,
     YOLOv10,
 )
+from trtutils.models._hooks import depthwise_fp32_build_hook
 from trtutils.models._model import Model, _hw
 
 pytestmark = pytest.mark.cpu
@@ -242,6 +244,17 @@ def test_build_fp16(tmp_path, kwargs, fp16) -> None:
             assert call[key] == value
 
 
+def test_depthwise_hook_skips_strongly_typed(tmp_path) -> None:
+    """A strongly typed build gets no FP32 pinning and reaches build_engine strongly typed."""
+    assert "strongly_typed" not in inspect.signature(depthwise_fp32_build_hook).parameters
+    # the hook returns before reading the fake onnx
+    with patch("trtutils.models._model.build_engine") as mock_build:
+        YOLOv10.build(tmp_path / "fake.onnx", tmp_path / "out.engine", strongly_typed=True)
+    call = mock_build.call_args.kwargs
+    assert call["strongly_typed"] is True
+    assert "layer_precision" not in call
+
+
 @pytest.mark.parametrize(
     ("kwargs", "expected"),
     [
@@ -284,10 +297,11 @@ def test_build_dla_core_targets_the_dla(tmp_path, model_cls, target, kwargs, exp
     [
         pytest.param({}, FLAGS.WEAK_TYPING, id="default"),
         pytest.param({"fp16": False}, False, id="fp16-off"),
+        pytest.param({"strongly_typed": True}, False, id="strongly-typed"),
     ],
 )
 def test_ppocr_build_fp16(tmp_path, model_cls, kwargs, fp16) -> None:
-    """The PP-OCR builds default to fp16 like the other models, and take an explicit fp16."""
+    """The PP-OCR builds default to fp16 like the other models, take an explicit fp16, and leave strongly typed builds unflagged."""
     with patch("trtutils.models.ocr._ppocr.build_engine") as mock_build:
         model_cls.build(tmp_path / "fake.onnx", tmp_path / "out.engine", **kwargs)
     assert mock_build.call_args.kwargs["fp16"] is fp16
