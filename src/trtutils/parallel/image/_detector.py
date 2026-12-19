@@ -322,7 +322,9 @@ class ParallelDetector:
             nvtx.pop_range()  # init
 
     def __del__(self: Self) -> None:
-        self.stop()
+        # __init__ may have failed before the stop flag and threads existed
+        with contextlib.suppress(AttributeError):
+            self.stop()
         # if Detector objects still exist, try manually del them
         with contextlib.suppress(AttributeError):
             for model in self._models:
