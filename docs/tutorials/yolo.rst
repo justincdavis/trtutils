@@ -109,14 +109,14 @@ Each model receives its own batch, so the input is a list of batches:
             print(f"Class: {class_id}, Confidence: {confidence}")
             print(f"Bounding Box: {bbox}")
 
-    # submit/retrieve split end2end into two calls; retrieve returns the
-    # postprocessed tensors, which get_detections turns into detections
-    yolo.submit(batches)
+    # submit/retrieve split end2end into two calls; with postprocess=True
+    # retrieve returns the postprocessed tensors that get_detections expects
+    yolo.submit(batches, postprocess=True)
     outputs, ratios, paddings = yolo.retrieve()
     results = yolo.get_detections(outputs)
 
     # or drive a single model
-    yolo.submit_model([cv2.imread("image0.jpg")], 0)
+    yolo.submit_model([cv2.imread("image0.jpg")], 0, postprocess=True)
     output, ratios, padding = yolo.retrieve_model(0)
     detections = yolo.get_detections_model(output, 0)
 
