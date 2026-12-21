@@ -142,7 +142,7 @@ benchmark = [
     "trtutils[sahi]",
 ]
 ci = [
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "ty==1.4.0",
 ]
 docs = [
